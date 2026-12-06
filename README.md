@@ -1,4 +1,4 @@
-# DSH Plugin Template / Plugin Kit 0.3.0
+# DSH Plugin Template / Plugin Kit 0.3.1
 
 根项目仍是可运行的空白右侧栏插件。`packages/plugin-kit` 是构建时使用的版本化公共库，提供页签接入、通信辅助和工作台 UI；业务插件把所用代码打入自身产物，无需安装基础服务插件。
 
@@ -17,7 +17,7 @@ npm run create-plugin -- --dir ./artifacts/my-plugin --name dsh-my-plugin --id m
 | skill | 宿主技能服务注册的资源包，无 Client |
 | full | 右侧栏页 + 宿主工具服务的双面单包，`pluginKit.kind` 为 `custom` |
 
-拒绝覆盖非空目录。生成的身份、patch、manifest、构建入口保持一致。项目携带 `vendor/dsh-plugin-kit-0.3.0.tgz`，通过相对 `file:vendor/...` 开发依赖安装，不引用原仓库绝对路径。生成项目带 `.npmrc` 的 `legacy-peer-deps=true`，规避 npm 10 解析 tsdown 可选 peer 时的 `edgesOut` 崩溃。
+拒绝覆盖非空目录。生成的身份、patch、manifest、构建入口保持一致。项目携带 `vendor/dsh-plugin-kit-0.3.1.tgz`，通过相对 `file:vendor/...` 开发依赖安装，不引用原仓库绝对路径。生成项目带 `.npmrc` 的 `legacy-peer-deps=true`，规避 npm 10 解析 tsdown 可选 peer 时的 `edgesOut` 崩溃。
 
 在生成目录运行：
 
@@ -47,7 +47,7 @@ npm run test:ui        # 浏览器行为验收及截图
 npm run test:ui:baselines # 依次验证提供的公共组件源码基线
 npm run test:package   # 七种场景从 tgz 隔离安装/构建/打包
 npm run test:host      # 已安装 DSH 的一次性 profile 验收
-npm run pack:kit       # dist/kit/0.3.0/dsh-plugin-kit-0.3.0.tgz + manifest/SHA256SUMS
+npm run pack:kit       # dist/kit/0.3.1/dsh-plugin-kit-0.3.1.tgz + manifest/SHA256SUMS
 npm pack --pack-destination dist
 ```
 
