@@ -1,0 +1,58 @@
+{
+  "name": "dsh-plugin-kit",
+  "version": "0.3.0",
+  "description": "Build-time DSH plugin infrastructure and workbench interaction components",
+  "type": "module",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "files": [
+    "lib",
+    "README.md",
+    "docs"
+  ],
+  "exports": {
+    "./client": {
+      "types": "./lib/client.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./ui": {
+      "types": "./lib/ui.d.ts",
+      "default": "./lib/ui.js"
+    },
+    "./host": {
+      "types": "./lib/host.d.ts",
+      "default": "./lib/host.js"
+    },
+    "./http": {
+      "types": "./lib/http.d.ts",
+      "default": "./lib/http.js"
+    },
+    "./build": {
+      "types": "./lib/build.d.ts",
+      "default": "./lib/build.js"
+    },
+    "./testing": {
+      "types": "./lib/testing.d.ts",
+      "default": "./lib/testing.js"
+    }
+  },
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "yaml": "2.8.1"
+  },
+  "scripts": {
+    "prepack": "npm --prefix ../.. run build:kit"
+  }
+}

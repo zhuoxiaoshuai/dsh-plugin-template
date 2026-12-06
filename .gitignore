@@ -1,0 +1,14 @@
+node_modules/
+lib/
+*.tgz
+*.tar
+dist/
+artifacts/
+.npm-cache/
+packages/*/lib/
+packages/plugin-kit/docs/
+.dpk-build-*/
+.dpk-build.lock/
+.tmp_analyze/
+*.log
+

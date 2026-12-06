@@ -1,0 +1,101 @@
+{
+  "name": "dsh-plugin-template",
+  "version": "0.3.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "pluginKit": {
+    "pluginId": "plugin-template",
+    "tabId": "plugin-template",
+    "kind": "sidebar"
+  },
+  "description": "Minimal DeepSeek Harness plugin template that opens a blank right-sidebar page",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.2-rc.2 <0.3.0"
+  },
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-api-session-controller"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.0-alpha.1",
+    "@shikijs/langs": "^4.5.0",
+    "@types/node": "^26.5.1",
+    "@types/react": "~18.3.1",
+    "@types/react-dom": "~18.3.0",
+    "anser": "^2.3.5",
+    "clsx": "^2.1.1",
+    "dsh-plugin-kit": "file:packages/plugin-kit",
+    "esbuild": "^0.28.2",
+    "katex": "^0.19.0",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-math": "^3.0.0",
+    "micromark-core-commonmark": "^2.0.4",
+    "micromark-extension-gfm": "^3.0.0",
+    "micromark-extension-math": "^3.1.0",
+    "micromark-factory-space": "^2.1.0",
+    "micromark-util-character": "^2.1.1",
+    "micromark-util-classify-character": "^2.0.1",
+    "micromark-util-sanitize-uri": "^2.0.1",
+    "micromark-util-symbol": "^2.0.1",
+    "playwright": "^1.56.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "shiki": "^4.5.0",
+    "tsdown": "^0.22.2",
+    "typescript": "^6.0.3"
+  },
+  "scripts": {
+    "build:kit": "tsc -p packages/plugin-kit/tsconfig.json && node scripts/sync-kit-docs.mjs",
+    "build": "npm run build:kit && node scripts/build.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit --pretty false",
+    "test": "node --experimental-strip-types --test --test-concurrency=1 test/*.test.mjs",
+    "check": "npm run build:kit && npm run typecheck && npm test && node scripts/build.mjs",
+    "create-plugin": "npm run build:kit && node scripts/create-plugin.mjs",
+    "pack:kit": "npm run build:kit && node scripts/pack-kit.mjs",
+    "preview": "npm run build:kit && node scripts/preview.mjs",
+    "test:ui": "npm run build:kit && node scripts/ui-acceptance.mjs && node scripts/ui-v2-acceptance.mjs",
+    "test:ui:baselines": "npm run build:kit && node scripts/ui-baselines.mjs",
+    "test:package": "npm run check && node scripts/package-acceptance.mjs",
+    "test:host": "node scripts/host-acceptance.mjs",
+    "prepack": "npm run pack:prepare",
+    "pack:prepare": "npm run build",
+    "pack:prepare:full": "npm run check",
+    "pack:tgz": "npm pack"
+  }
+}

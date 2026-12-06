@@ -1,0 +1,32 @@
+{
+  "name": "example-skill-filesystem",
+  "version": "0.2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "pluginKit": {
+    "pluginId": "example-skill-filesystem",
+    "kind": "skill",
+    "resources": [
+      {
+        "path": "skills",
+        "kind": "directory"
+      }
+    ],
+    "checks": "base"
+  }
+}

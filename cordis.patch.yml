@@ -1,0 +1,5 @@
+# 空白页模板：只挂载插件，不带业务配置。
+# id 必须等于 src/identity.ts 的 PLUGIN_ID；name 必须等于 package.json 的 name。
+- insert:
+    - id: plugin-template
+      name: dsh-plugin-template

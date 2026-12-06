@@ -1,0 +1,9 @@
+- insert:
+    - id: example-skill-filesystem
+      name: example-skill-filesystem
+    - id: example-skill-provider
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: example-skill-provider
+        includeDefaultRoots: false
+        bundledSkillDir: !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('example-skill-filesystem/package.json')), 'skills')
