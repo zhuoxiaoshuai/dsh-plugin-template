@@ -8,6 +8,8 @@ import { createSidebarFixture, createHostFixture } from '../testing.ts'
 import { nodeModules, reactModules, type PackageManifest } from '../build.ts'
 import { checkResources } from './resources.ts'
 export interface CheckedPlugin { pkg: PackageManifest; host?: Record<string, any>; client?: Record<string, any>; source?: string; pageDefinitions?: Map<string, Record<string, unknown>> }
+/** The DSH client baseline this allowlist was captured from; bump it together with the list. */
+export const BASELINE_DSH_VERSION = '0.2.3-alpha.2'
 /** Client bundles shipped by DSH 0.2.3-alpha.2; dsh.client.inject may only name these rows. */
 export const BASELINE_CLIENT_PACKAGES = new Set([
   '@deepseek-ai/dsh-api-session-controller',

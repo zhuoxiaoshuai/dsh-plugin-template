@@ -1,4 +1,4 @@
-import { createElement as h, useSyncExternalStore, type ComponentType, type ReactElement } from 'react'
+import { createElement as h, useEffect, useRef, useSyncExternalStore, type ComponentType, type ReactElement } from 'react'
 import { cleanupStack } from './lifecycle.ts'
 import { getUiSession, resolveSeatConversationId, type UiCurrentSnapshot } from './current-resolver.ts'
 export { getUiSession, resolveSeatConversationId, resolveFocusConversationId } from './current-resolver.ts'
@@ -12,6 +12,8 @@ export interface PluginPageContext {
   signal: AbortSignal
   visible: boolean | undefined
   navigation: { params?: unknown; revision?: number } | undefined
+  /** The sidebar's presentation, absent when the host is too old to report it. */
+  sidebar: { expanded: boolean; fullscreen: boolean } | undefined
   actions: {
     close?: () => void
     openTab?: (kind: string, options?: Record<string, unknown>) => void
@@ -19,12 +21,16 @@ export interface PluginPageContext {
     bindCommands?: (commands: { refresh?: () => void }) => () => void
   } | undefined
 }
+export interface SidebarPresentation {
+  readonly expanded: boolean
+  readonly fullscreen: boolean
+}
 export interface TabBodyProps {
   sessionId: string
   useTabInfo: () => { tab: {
     id: string; signal: AbortSignal; visible?: boolean
     navigation?: PluginPageContext['navigation']; actions?: PluginPageContext['actions']
-  } }
+  }; sidebar?: SidebarPresentation }
 }
 export interface SidebarClientContext {
   slots: {
@@ -34,7 +40,7 @@ export interface SidebarClientContext {
   sessions: { list: { subscribe(fn: () => void): () => void; getSnapshot(): unknown } }
   uiSession: { adapter: { current: { subscribe(fn: () => void): () => void; getSnapshot(): UiCurrentSnapshot } } }
   sidebarRightTabs: { register(options: Record<string, unknown>): (() => void) | { dispose(): void } }
-  sidebarRight: { openTab(kind: string, options?: Record<string, unknown>): void }
+  sidebarRight: { openTab(kind: string, options?: Record<string, unknown>): void; toggleFullscreen?: () => void }
   effect(body: () => (() => void), label: string): unknown
 }
 export interface SidebarPageDefinition {
@@ -42,6 +48,13 @@ export interface SidebarPageDefinition {
   icon: ComponentType<{ size?: number; className?: string }>
   page: ComponentType<PluginPageContext>
   order?: number; entry?: boolean
+  /**
+   * Presentation the page asks for on open. `fullscreen` attempts one switch
+   * through the sidebar's display-mode command and then leaves the user in
+   * charge; the host exposes no read of the current mode to the command path,
+   * so the attempt is keyed off the tab body's reported presentation.
+   */
+  presentation?: 'pane' | 'fullscreen'
   onError?: (error: unknown) => void
 }
 const EMPTY_UI_SNAPSHOT: UiCurrentSnapshot = Object.freeze({})
@@ -55,19 +68,27 @@ export function registerSidebarPage(rawContext: unknown, definition: SidebarPage
     try {
       const uiCurrent = getUiSession(context)?.adapter.current
       function NativeSidebarBody(props: TabBodyProps): ReactElement {
-        const { tab } = props.useTabInfo()
+        const { tab, sidebar } = props.useTabInfo()
         const sessions = useSyncExternalStore(
           fn => context.sessions.list.subscribe(fn), () => context.sessions.list.getSnapshot(), () => context.sessions.list.getSnapshot(),
         )
         const uiSnapshot = useSyncExternalStore(
           fn => uiCurrent?.subscribe(fn) ?? noop, () => uiCurrent?.getSnapshot() ?? EMPTY_UI_SNAPSHOT, () => uiCurrent?.getSnapshot() ?? EMPTY_UI_SNAPSHOT,
         )
+        const switched = useRef(false)
+        useEffect(() => {
+          if (switched.current || definition.presentation !== 'fullscreen' || sidebar === undefined) return
+          switched.current = true
+          if (sidebar.fullscreen) return
+          try { context.sidebarRight.toggleFullscreen?.() }
+          catch (error) { (definition.onError ?? console.error)(error) }
+        }, [definition, sidebar])
         const conversationId = resolveSeatConversationId({ sessionList: sessions, uiCurrent: uiSnapshot, propSessionId: props.sessionId })
         if (!conversationId) return h('div', { role: 'status', style: { padding: 16, color: 'var(--dsw-alias-label-secondary, inherit)' } }, '请先选择或开始一个 DSH 对话')
         return h(definition.page, {
           conversationId, tabId: tab.id, signal: tab.signal,
           visible: typeof tab.visible === 'boolean' ? tab.visible : undefined,
-          navigation: tab.navigation, actions: tab.actions,
+          navigation: tab.navigation, actions: tab.actions, sidebar,
         })
       }
       const open = () => {

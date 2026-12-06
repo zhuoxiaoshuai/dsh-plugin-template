@@ -15,6 +15,7 @@ npm run create-plugin -- --dir ./artifacts/my-plugin --name dsh-my-plugin --id m
 | workbench | 模拟资源工作台、表单、选择、表格、树、分栏和反馈 |
 | host-tools | 宿主 defineTool 只读工具，无 Client |
 | skill | 宿主技能服务注册的资源包，无 Client |
+| full | 右侧栏页 + 宿主工具服务的双面单包，`pluginKit.kind` 为 `custom` |
 
 拒绝覆盖非空目录。生成的身份、patch、manifest、构建入口保持一致。项目携带 `vendor/dsh-plugin-kit-0.3.0.tgz`，通过相对 `file:vendor/...` 开发依赖安装，不引用原仓库绝对路径。生成项目带 `.npmrc` 的 `legacy-peer-deps=true`，规避 npm 10 解析 tsdown 可选 peer 时的 `edgesOut` 崩溃。
 
@@ -28,6 +29,14 @@ dsh plugin --profile web add ./dsh-my-plugin-0.1.0.tgz
 ```
 
 修改业务页面 `src/client/page.ts` 或 `page.tsx` 即可。公共库升级需显式替换 tgz、更新开发依赖并重新安装验证；不会自动改写业务源码。vendor 随开发源码保留，不进入运行插件 tgz。
+
+### 多页与全屏
+
+`--pages plan,record` 只在 client 预设（sidebar / workbench / full）上生效：生成 `pluginKit.pages` 多条、每页一个 `src/client/pages/<id>`、第一页带输入框入口、其余 `entry: false` 并显式写进 `pages[]`，同时把 `pluginKit.kind` 置为 `custom` —— 模板身份自检（`checkTemplatePlugin`）只接受单页且页 id 等于插件 id 的 sidebar/workbench 形态，多页必须走 custom。
+
+页要占满右栏时给 `registerSidebarPage` 传 `presentation: 'fullscreen'`。宿主只暴露无参 `toggleFullscreen()`、不暴露形态读取，因此 kit 在页签 body 首次渲染时读一次 `tabInfo.sidebar.fullscreen`，必要时切换一次，之后交给用户；页面 props 同时也拿到 `sidebar`，可据此决定栅格。
+
+client 预设（非 workbench）会额外生成 `test/client.test.mjs`：用 `dsh-plugin-kit/testing` 的侧栏 fixture 断言页注册、入口注册与卸载不泄漏，使新工程第一次 `npm run check` 就有真实断言。
 
 ## 开发与验收
 

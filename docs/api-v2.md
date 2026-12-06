@@ -6,7 +6,9 @@
 
 对每个页面调用 `registerSidebarPage(ctx, definition)`。每个 definition 的 tabId 独立，id/kind/key 自动保持一致。默认输入框入口 ID 为 `${pluginId}:${tabId}:entry`，guide 保留；`entry: false` 可关闭该页输入框入口。
 
-业务页面取得 `PluginPageContext`：conversationId、页签实例 tabId、关闭 signal、可选 visible/navigation/actions。signal 不表示业务任务取消；visible 缺省不停止资源。navigation.revision 与业务文档版本分别管理。
+业务页面取得 `PluginPageContext`：conversationId、页签实例 tabId、关闭 signal、可选 visible/navigation/actions，以及宿主上报的 `sidebar`（`expanded`、`fullscreen`；旧宿主缺省为 undefined）。signal 不表示业务任务取消；visible 缺省不停止资源。navigation.revision 与业务文档版本分别管理。
+
+需要打开即占满右栏的页，给 definition 传 `presentation: 'fullscreen'`。宿主只暴露无参 `toggleFullscreen()`，没有形态读取入口，因此 kit 在页签 body 首次渲染时读 `sidebar.fullscreen` 并只切换一次，之后由用户手动控制。
 
 ## 请求并发
 
