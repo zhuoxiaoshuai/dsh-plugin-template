@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "ES2022", "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "target": "ES2024", "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "module": "NodeNext", "moduleResolution": "NodeNext", "jsx": "react-jsx",
     "strict": true, "skipLibCheck": true, "declaration": true, "types": ["node", "react"],
     "rewriteRelativeImportExtensions": true, "outDir": "lib", "rootDir": "src"

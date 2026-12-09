@@ -53,7 +53,7 @@ npm pack --pack-destination dist
 
 `test:host` 使用一次性 DSH_HOME，不接触日常 profile。设置 `DSH_DESKTOP_APP` 为 Desktop 安装根目录；未设置时依次探测 `D:/install/DeepSeek Harness`、`D:/install/deepseek herness` 和 `%LOCALAPPDATA%/Programs` 下的同名目录。浏览器默认 msedge，可设置 PLAYWRIGHT_CHANNEL。工作台宿主验收可设置 DSH_TEST_PLUGIN_DIR 指向生成并安装开发依赖的 workbench 目录。
 
-插件 prepack 执行构建和产物校验；完整类型及业务测试通过 check 或 pack:prepare:full 显式执行。新生成项目默认业务测试为 NOT_RUN，添加 test 命令后 check 会运行它。Host 为 Node ESM，Client 为 `window.__ModuleLoader__.load` CJS factory；React、ReactDOM 与声明的宿主模块保持 external。构建同时产出 JS sourcemap 与 `lib/types` 声明及 mapping，包清单声明 `dsh.manifestVersion: 1`、`engines.dsh: >=0.2.2-rc.2 <0.3.0` 和带 types 条件的 exports。纯核心页不引入 UI 样式，展示页不进入默认产物。`DSH spec conformance OK` 不代表全部宿主版本已验证；本轮基线为 `0.2.3-alpha.2`。
+插件 prepack 执行构建和产物校验；完整类型及业务测试通过 check 或 pack:prepare:full 显式执行。新生成项目默认业务测试为 NOT_RUN，添加 test 命令后 check 会运行它。Host 为 Node ESM，Client 为 `window.__ModuleLoader__.load` CJS factory；React、ReactDOM 与声明的宿主模块保持 external。构建同时产出 JS sourcemap 与 `lib/types` 声明及 mapping，包清单声明 `dsh.manifestVersion: 1`、`engines.dsh: >=0.2.2-rc.2 <0.3.0` 和带 types 条件的 exports。纯核心页不引入 UI 样式，展示页不进入默认产物。`DSH spec conformance OK` 不代表全部宿主版本已验证；本轮源码基线为 `0.2.3-alpha.4`（commit `da0d984253`），安装版宿主回归实际运行 CLI 自报 `0.2.2-rc.5`。
 
 默认构建在临时目录编译与检查成功后替换 lib，保留声明的静态资源并移除历史输出；失败保留上一份产物。tsdown.config.ts 用于手动配置接入，旧 wrapper/checker 入口仍可单独调用。验收报告使用独立运行目录并记录具体产物路径与 SHA-256，失败也生成本次报告。UI 三个基线缺失任何一个时覆盖为 INCOMPLETE。
 

@@ -13,7 +13,7 @@
 - 开始页卡片必须带 `guide`。keyed seat 的 `key` 用 `TAB_ID`。list 槽（`conversation.input.left`）必须带 `id`。
 - `inject` 必须含 `sessions` 与 `uiSession`（>=0.2.2 才有 uiSession；模板基线不再兼容更早宿主）。`sessions.list` 快照只有 `byId`，没有 `current`。
 - 页签 body 用 `resolveSeatConversationId`（prop → uiSession key）。跟主视图用 `resolveFocusConversationId`（uiSession key）。不要合成第三套去覆盖某个插件已经测过的顺序。
-- `dsh.client.inject` 是包行依赖边，只能写 0.2.3 有客户端 bundle 的包（检查见 `BASELINE_CLIENT_PACKAGES`）；宿主专用包（如 `dsh-client-ui-slots`）不能写进去。
+- `dsh.client.inject` 是包级依赖信息，不是 Cordis 服务注入；只能写源码带 `dsh.client` 声明的包（白名单见 `client-packages.ts`，含 `dsh-client-ui-slots`、`dsh-client-ui-primitives`）。服务注入用 `src` 里的 `export const inject`。`dsh.client.external` 只列共享基座外的包请求：不得含相对/绝对路径、`node:` 或其他 scheme、自身包，也不得重复。
 - 不调用 `settings.register`。
 - 本包没有工具，不要改宿主的工具目录。
 - 改 `src/` 之后跑 `npm run build`。`DSH spec conformance OK` 才算定版。不要手改 `lib/`。

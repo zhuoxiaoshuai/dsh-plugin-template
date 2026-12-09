@@ -20,9 +20,18 @@ const acceptance = await createRun('host', { pluginDirectory: resolve(process.en
 const run = acceptance.directory, work = join(run, 'work'), profile = join(run, 'profiles/web')
 const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1', DSH_HOME: run, DSH_TELEMETRY_DISABLED: '1' }
 const pluginDirectory = resolve(process.env.DSH_TEST_PLUGIN_DIR || '.')
+async function waitForPanelText(locator, predicate, timeout = 15000) {
+  const deadline = Date.now() + timeout
+  while (Date.now() < deadline) {
+    const text = await locator.first().innerText().catch(() => '')
+    if (predicate(text)) return text
+    await delay(200)
+  }
+  throw new Error('Timed out waiting for sidebar panel text after session switch')
+}
 let workbench = false, TAB_LABEL
 const report = acceptance.report
-Object.assign(report, { version: 'NOT_RUN', baseline: '0.2.3-alpha.2', desktop, clientInject: [], uiSession: 'NOT_RUN', sessionSwitch: 'NOT_RUN', split: 'NOT_RUN', hide: 'NOT_RUN', close: 'NOT_RUN', uninstall: 'NOT_RUN', reload: 'NOT_RUN', desktopNative: 'NOT_RUN' })
+Object.assign(report, { version: 'NOT_RUN', baseline: '0.2.3-alpha.4 (source)', desktop, clientInject: [], uiSession: 'NOT_RUN', sessionSwitch: 'NOT_RUN', split: 'NOT_RUN', hide: 'NOT_RUN', close: 'NOT_RUN', uninstall: 'NOT_RUN', reload: 'NOT_RUN', desktopNative: 'NOT_RUN' })
 let host, browser, log = '', stage = 'environment'
 const redact = value => value.replace(/token=[^\s"&]+/g, 'token=REDACTED')
 async function command(args) {
@@ -102,9 +111,10 @@ try {
     report.checks.push('Repeated opening does not duplicate the native page')
     stage = 'hide'; await page.getByRole('button', { name: '收起右侧边栏', exact: true }).click(); await panel.first().waitFor({ state: 'hidden' }); await entry.first().click(); await panel.first().waitFor(); assert.equal(await panel.first().innerText(), firstIdentity); report.hide = 'PASS'
     stage = 'close'; await page.getByRole('button', { name: '关闭', exact: true }).first().click(); await panel.first().waitFor({ state: 'hidden' }); await entry.first().click(); await panel.first().waitFor(); report.close = 'PASS'
-    stage = 'session switch'; await page.getByRole('button', { name: '选择工作区', exact: true }).click(); await page.getByText('第二验证工作区', { exact: true }).last().click(); await entry.first().click();
-    const visiblePanel = page.getByText(/^空白页 .+/).filter({ visible: true }); await visiblePanel.first().waitFor(); assert.notEqual(await visiblePanel.first().innerText(), firstIdentity)
-    await page.getByRole('button', { name: '选择工作区', exact: true }).click(); await page.getByText('Plugin Kit 验证', { exact: true }).last().click(); await visiblePanel.first().waitFor(); assert.equal(await visiblePanel.first().innerText(), firstIdentity); report.sessionSwitch = 'PASS'
+    stage = 'session switch'; await page.getByRole('button', { name: '选择工作区', exact: true }).click(); await page.getByText('第二验证工作区', { exact: true }).filter({ visible: true }).last().click();
+    const visiblePanel = page.getByText(/^空白页 .+/).filter({ visible: true }); if (!await visiblePanel.count()) await entry.first().click();
+    await waitForPanelText(visiblePanel, text => text !== firstIdentity, 20000)
+    await page.getByRole('button', { name: '选择工作区', exact: true }).click(); await page.getByText('Plugin Kit 验证', { exact: true }).filter({ visible: true }).last().click(); if (!await visiblePanel.count()) await entry.first().click(); await visiblePanel.first().waitFor(); await waitForPanelText(visiblePanel, text => text === firstIdentity, 20000); report.sessionSwitch = 'PASS'
     report.checks.push('Hide/reveal, close/reopen and session ownership remain correct')
     await page.reload(); await dismissOverlay(); if (!await visible(visiblePanel.first())) await entry.first().click({ force: true }); await visiblePanel.first().waitFor({ timeout: 20000 }); assert.equal(await visiblePanel.first().innerText(), firstIdentity); report.reload = 'PASS'
     stage = 'split'; const laterAgain = page.getByRole('button', { name: '稍后配置', exact: true }); if (await laterAgain.waitFor({ state: 'visible', timeout: 5000 }).then(() => true).catch(() => false)) { await laterAgain.click(); await laterAgain.waitFor({ state: 'hidden' }) }

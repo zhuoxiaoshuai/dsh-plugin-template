@@ -7,29 +7,27 @@ import { parseDocument } from 'yaml'
 import { createSidebarFixture, createHostFixture } from '../testing.ts'
 import { nodeModules, reactModules, type PackageManifest } from '../build.ts'
 import { checkResources } from './resources.ts'
+import { SOURCE_CLIENT_PACKAGE_SET } from './client-packages.ts'
 export interface CheckedPlugin { pkg: PackageManifest; host?: Record<string, any>; client?: Record<string, any>; source?: string; pageDefinitions?: Map<string, Record<string, unknown>> }
-/** The DSH client baseline this allowlist was captured from; bump it together with the list. */
-export const BASELINE_DSH_VERSION = '0.2.3-alpha.2'
-/** Client bundles shipped by DSH 0.2.3-alpha.2; dsh.client.inject may only name these rows. */
-export const BASELINE_CLIENT_PACKAGES = new Set([
-  '@deepseek-ai/dsh-api-session-controller',
-  '@deepseek-ai/dsh-client-locale',
-  '@deepseek-ai/dsh-client-ui-renderer',
-  '@deepseek-ai/dsh-client-ui-layout',
-  '@deepseek-ai/dsh-client-ui-sidebar',
-  '@deepseek-ai/dsh-client-ui-sidebar-right',
-  '@deepseek-ai/dsh-client-ui-sidebar-browser',
-  '@deepseek-ai/dsh-client-ui-sidebar-documentpreview',
-  '@deepseek-ai/dsh-client-ui-sidebar-files',
-  '@deepseek-ai/dsh-client-ui-sidebar-terminal',
-  '@deepseek-ai/dsh-client-ui-tool',
-  '@deepseek-ai/dsh-client-ui-chat',
-  '@deepseek-ai/dsh-client-ui-conversation',
-  '@deepseek-ai/dsh-client-ui-session',
-])
+/** deepseek-harness source snapshot that owns this client package list. */
+export const BASELINE_DSH_VERSION = '0.2.3-alpha.4'
+/** Client package rows declared by source commit da0d984253; dsh.client.inject may only name these. */
+export const BASELINE_CLIENT_PACKAGES = SOURCE_CLIENT_PACKAGE_SET
 export function checkClientInject(pkg: PackageManifest): void {
-  const inject = pkg.dsh?.client?.inject ?? []
-  for (const name of inject) if (!BASELINE_CLIENT_PACKAGES.has(name)) throw new Error('Unknown client package in dsh.client.inject: ' + name)
+  const client = pkg.dsh?.client
+  if (!client) return
+  const inject = client.inject ?? []
+  if (!Array.isArray(inject)) throw new Error('dsh.client.inject must be an array')
+  for (const name of inject) if (typeof name !== 'string' || !BASELINE_CLIENT_PACKAGES.has(name)) throw new Error('Unknown client package in dsh.client.inject: ' + name)
+  const external = client.external ?? []
+  if (!Array.isArray(external)) throw new Error('dsh.client.external must be an array')
+  const seen = new Set<string>()
+  for (const request of external) {
+    if (typeof request !== 'string' || !request || /^(?:\.{1,2}[\\/]|[\\/]|[A-Za-z][A-Za-z0-9+.-]*:)/.test(request)) throw new Error('dsh.client.external must list package requests: ' + request)
+    if (request === pkg.name || request.startsWith(pkg.name + '/')) throw new Error('dsh.client.external must not request its own package: ' + request)
+    if (seen.has(request)) throw new Error('Duplicate dsh.client.external request: ' + request)
+    seen.add(request)
+  }
 }
 function coversFile(files: string[], target: string): boolean {
   return files.some(entry => {
@@ -37,7 +35,7 @@ function coversFile(files: string[], target: string): boolean {
     return pattern === target || target.startsWith(pattern + '/') || pattern.endsWith('/**') && target.startsWith(pattern.slice(0, -3))
   })
 }
-/** Package contract of DSH 0.2.3-alpha.2: manifest version, host range, typed exports, packed files. */
+/** Package contract of DSH 0.2.3-alpha.4: manifest version, host range, typed exports, packed files. */
 export function checkPackageManifest(pkg: PackageManifest): void {
   if (pkg.dsh?.manifestVersion !== 1) throw new Error('dsh.manifestVersion must be 1')
   const dsh = pkg.engines?.dsh

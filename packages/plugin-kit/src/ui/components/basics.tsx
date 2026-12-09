@@ -46,7 +46,7 @@ export function ActionMenu({ label = '更多操作', actions }: { label?: string
 export function Toolbar({ primary, secondary = [], children }: { primary?: Action; secondary?: readonly Action[]; children?: ReactNode }) {
   return <div className="dpk-toolbar"><div className="dpk-toolbar-main">{children}{primary && <Tooltip label={primary.disabledReason ?? primary.label}><span><Button variant="primary" disabled={primary.disabled} onClick={primary.onClick}>{primary.label}</Button></span></Tooltip>}</div>{secondary.length > 0 && <ActionMenu actions={secondary} />}</div>
 }
-export function FormField({ label, required, description, error, children, htmlFor }: { label: string; required?: boolean; description?: string; error?: string; children: ReactElement; htmlFor?: string }) {
+export function FormField({ label, required, description, error, children, htmlFor }: { label: string; required?: boolean; description?: string; error?: string; children: ReactElement<{ id?: string }>; htmlFor?: string }) {
   const id = useId(), inputId = htmlFor ?? children.props.id ?? `${id}-input`
   return <div className="dpk-field"><label htmlFor={inputId}>{label}{required ? ' *' : ''}</label>{createElement(children.type, { ...children.props, id: inputId, required, 'aria-invalid': !!error, 'aria-describedby': `${id}-help` })}<div id={`${id}-help`} className={error ? 'dpk-error' : 'dpk-muted'}>{error ?? description}</div></div>
 }

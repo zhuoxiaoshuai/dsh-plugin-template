@@ -12,7 +12,7 @@
   },
   "description": "Minimal DeepSeek Harness plugin template that opens a blank right-sidebar page",
   "engines": {
-    "node": "^22.19.0 || >=24.0.0",
+    "node": "^24.22.3 || >=26.13.1",
     "dsh": ">=0.2.2-rc.2 <0.3.0"
   },
   "main": "lib/index.js",
@@ -26,6 +26,7 @@
       "types": "./lib/types/client/index.d.ts",
       "default": "./lib/client.js"
     },
+    "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
   "files": [
@@ -49,14 +50,15 @@
     }
   },
   "peerDependencies": {
-    "react": "^18.2.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0-alpha.1",
+    "@deepseek-ai/cordis": "4.2.0-alpha.3",
     "@shikijs/langs": "^4.5.0",
     "@types/node": "^26.5.1",
-    "@types/react": "~18.3.1",
-    "@types/react-dom": "~18.3.0",
+    "@types/react": "~19.3.2",
+    "@types/react-dom": "~19.3.0",
     "anser": "^2.3.5",
     "clsx": "^2.1.1",
     "dsh-plugin-kit": "file:packages/plugin-kit",
@@ -74,8 +76,8 @@
     "micromark-util-sanitize-uri": "^2.0.1",
     "micromark-util-symbol": "^2.0.1",
     "playwright": "^1.56.0",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "shiki": "^4.5.0",
     "tsdown": "^0.22.2",
     "typescript": "^6.0.3"

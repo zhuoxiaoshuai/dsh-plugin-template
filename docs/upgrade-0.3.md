@@ -10,7 +10,7 @@ Plugin Kit 与根模板版本为 0.3.0。保留六个子入口和既有接入、
 - kit 归档写入 dist/kit/0.3.0，附带 manifest.json 和 SHA256SUMS；已有同版本不同内容拒绝覆盖。先完成修改和验收，再生成最终开发包。
 - 验收使用独立运行/场景目录，latest 是指向本次报告的索引。报告记录具体包路径、版本、字节数和 SHA-256。UI 基线不足时状态为 NOT_RUN、coverage 为 INCOMPLETE，并返回非零退出码。
 
-- 包契约对齐 DSH 0.2.3-alpha.2：`dsh.manifestVersion: 1`、`engines.dsh` 接受 0.2.x、exports 声明 types、构建产出 `lib/types` 与 JS sourcemap；`checkPackageManifest` 校验这些字段及 `files` 对宿主/客户端/资源的覆盖。
+- 包契约对齐 DSH 0.2.3-alpha.4：`dsh.manifestVersion: 1`、`engines.dsh` 接受 0.2.x、exports 声明 types、构建产出 `lib/types` 与 JS sourcemap；`checkPackageManifest` 校验这些字段及 `files` 对宿主/客户端/资源的覆盖。
 - UI 组件改为 kit 自带实现，移除对 `@deepseek-ai/dsh-client-ui-primitives` 的依赖；`dsh.client.inject` 只列 0.2.3 有客户端 bundle 的包，`dsh-client-ui-slots` 不再是合法行。
 - `sessions.list` 快照没有 current；resolver 改为页签 prop → `uiSession.key`，`uiSession` 必须写进 client inject。
 - Host 路由使用 `connection.admit(req)` 返回 peer 或 rejection，处理器接收 peer，`connection.authentication` 需显式注入；`requestRejection` 已不存在。

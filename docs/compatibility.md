@@ -1,15 +1,15 @@
 # Plugin Kit 0.3 分层验收记录
 
-日期：2026-12-06；交付版本：`dsh-plugin-kit@0.3.0`，宿主基线 `0.2.3-alpha.2`。源码核对、夹具、浏览器行为及完整宿主分别记录，不能互相替代。0.2 历史记录保留在 [compatibility-0.2.md](compatibility-0.2.md)。
+日期：2026-12-08；交付版本：`dsh-plugin-kit@0.3.1`，源码基线 `0.2.3-alpha.4`（commit `da0d984253`）。源码核对、夹具、浏览器行为及完整宿主分别记录，不能互相替代。0.2 历史记录保留在 [compatibility-0.2.md](compatibility-0.2.md)。
 
 ## 宿主与组件基线
 
 | 基线 | 源码/公开接口 | 浏览器组件行为 | 完整真实宿主 |
 | --- | --- | --- | --- |
 | 0.2.0-rc.2（历史） | 宿主 primitives、可选 uiSession、`requestRejection` | 旧基线截图与行为记录 | PASS：空白页与工作台流程 |
-| 0.2.3-alpha.2（本轮） | 无 `dsh-client-ui-primitives`；`slots` 由 renderer 提供；`sessions` 快照无 current；`uiSession` 服务存在；connection 使用 `admit` + peer + auth | kit 自有组件的两套行为验收 | 见下文真实宿主一节 |
+| 0.2.3-alpha.4（源码，本轮） | `ui-primitives` 与 `ui-slots` 均为客户端包；`slots` 仍由 renderer 提供；`sessions` 快照无 current；`uiSession` 服务存在；connection 使用 `admit` + peer + auth；新增 `dsh.client.external`；React 19.3、ES2024、Node ^24.22.3 | kit 自有组件的两套行为验收 | 安装版 alpha.2 宿主回归 PASS |
 
-0.2.3 的宿主组件包不再包含 `dsh-client-ui-primitives`，模板 UI 已全部改用 kit 自带实现（`packages/plugin-kit/src/ui/primitives.tsx`）。`dsh.client.inject` 只允许 0.2.3 存在客户端 bundle 的包；`dsh-client-ui-slots` 不是客户端行，写入会被拒绝。参考实现仓库 `G:/ai/DSH/dsh-remote-exec`（0.2.233）只作对照，未修改。
+源码 `packages/client/ui-primitives`、`packages/client/ui-slots` 与 `packages/client/ui-renderer` 同时挂载在 web-app，因此早期按安装版 alpha.2 得出的“宿主无 primitives/slots 客户端行”只对该安装版成立。模板仍选择 kit 自带 UI（`packages/plugin-kit/src/ui/primitives.tsx`）：保持对 0.2.2 起的宿主兼容，不把宿主组件包当 peer，也避免 UI 行为随宿主版本漂移。`dsh.client.inject` 在源码中表示包级依赖信息，不是 Cordis 服务注入；客户端服务注入由 `src` 的 `export const inject` 决定。`dsh.client.external` 只列共享基座之外的精确请求，基座已含 React/ReactDOM、cordis、zod 与 ui-slots/ui-primitives/ui-dockkit，模板只声明 React/ReactDOM。`dsh.client.inject` 白名单按源码 114 个客户端包（`packages/plugin-kit/src/build/client-packages.ts`）校验；写入 `dsh-client-ui-slots` 或 `dsh-client-ui-primitives` 不再被拒绝。参考实现仓库 `G:/ai/DSH/dsh-remote-exec`（0.2.233）只作对照，未修改。
 
 ## 构建、夹具与通信
 
@@ -37,7 +37,7 @@
 
 使用已安装 Desktop 可执行文件的 Node runtime 启动一次性 DSH_HOME 的 Web profile，不修改日常 profile，不调用模型，不修改宿主或现有插件。脚本按 `DSH_DESKTOP_APP` → `D:/install/DeepSeek Harness` → `D:/install/deepseek herness` → `%LOCALAPPDATA%/Programs` 候选探测安装目录，并在报告中记录宿主版本、插件 client inject 与 `uiSession` 行为结果。
 
-- 空白页（`0.2.3-alpha.2`，artifacts/host/latest.json status PASS）：CLI 安装、真实 Loader 打开并取得会话 ID、重复打开不重复、收起/恢复、关闭/重开、两个隔离工作区切换、分栏、页面重载、CLI 卸载全部通过；`uiSession` 记录 PASS。
+- 空白页（源码基线 `0.2.3-alpha.4`，本轮安装版 CLI 实测报告 `0.2.2-rc.5`，artifacts/host/latest.json status PASS）：CLI 安装、真实 Loader 打开并取得会话 ID、重复打开不重复、收起/恢复、关闭/重开、两个隔离工作区切换、分栏、页面重载、CLI 卸载全部通过；`uiSession` 记录 PASS。`baseline` 记录对齐目标，`version` 记录实际运行 CLI 自报版本；`engines.dsh` 接受 0.2.x，未收紧到 alpha.4。
 - 工作台宿主流程本轮未重跑，`artifacts/host/latest-workbench.json` 为旧基线结果；本轮以同一公共接入的空白页覆盖 resolver 与组件加载。
 - 浏览器驱动 Web profile 不能宣称原生 Desktop 窗口通过，`desktopNative` 记录 NOT_RUN。
 

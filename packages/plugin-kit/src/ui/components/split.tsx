@@ -10,7 +10,7 @@ export interface SplitPaneProps {
 export function SplitPane({ first, second, size, onResize, minFirst = 160, minSecond = 160, collapsed = false, onCollapsedChange, storageKey, orientation = 'horizontal', height, narrowMode = 'stack', activePane = 'first', onActivePaneChange }: SplitPaneProps) {
   useKitStyles()
   const root = useRef<HTMLDivElement>(null), measure = useRef<HTMLDivElement>(null), [extent, setExtent] = useState(800)
-  const drag = useRef<{ start: number; size: number }>(), frame = useRef<number>(), pending = useRef<number>()
+  const drag = useRef<{ start: number; size: number } | undefined>(undefined), frame = useRef<number | undefined>(undefined), pending = useRef<number | undefined>(undefined)
   const vertical = orientation === 'vertical'
   const callback = useRef(onResize); callback.current = onResize
   const clamp = (n: number) => Math.max(minFirst, Math.min(n, Math.max(minFirst, extent - minSecond - 8)))

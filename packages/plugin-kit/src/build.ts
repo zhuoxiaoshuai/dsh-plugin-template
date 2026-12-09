@@ -12,7 +12,7 @@ export interface PackageManifest {
   files?: string[]
   engines?: { node?: string; dsh?: string }
   exports?: Record<string, string | { types?: string; default?: string }>
-  dsh?: { manifestVersion?: number; bundle?: { patch?: string }; client?: { platform?: string; inject?: string[] } }
+  dsh?: { manifestVersion?: number; bundle?: { patch?: string }; client?: { platform?: string; inject?: string[]; external?: string[] } }
   pluginKit?: {
     pluginId: string; tabId?: string; kind: 'sidebar' | 'workbench' | 'host-tools' | 'skill' | 'custom'
     entry?: { host?: string; client?: string; workers?: Record<string, string> }
@@ -41,7 +41,7 @@ export function createPluginBuildConfig(pkg: PackageManifest): UserConfig[] {
     deps: { alwaysBundle: [/^dsh-plugin-kit(?:\/|$)/], neverBundle: id => id.startsWith('@deepseek-ai/') || id === 'schemastery' || reactModules.includes(id) },
   }]
   if (pkg.dsh?.client) configs.push({
-    entry: { client: pkg.pluginKit?.entry?.client ?? 'src/client/index.ts' }, platform: 'browser', target: 'es2022',
+    entry: { client: pkg.pluginKit?.entry?.client ?? 'src/client/index.ts' }, platform: 'browser', target: 'es2024',
     format: ['cjs'], dts: false, clean: false, outDir: 'lib', outExtensions: () => ({ js: '.js' }), sourcemap: true,
     define,
     deps: { alwaysBundle: [/^dsh-plugin-kit(?:\/|$)/], neverBundle: id => external.has(id) },

@@ -32,7 +32,7 @@ export function anchorTokens(anchor: HTMLElement | null): CSSProperties {
   style.colorScheme = computed.colorScheme
   return style as CSSProperties
 }
-export function usePortalTheme(anchor: RefObject<HTMLElement>, active: boolean) {
+export function usePortalTheme(anchor: RefObject<HTMLElement | null>, active: boolean) {
   const ui = useUi(), [style, setStyle] = useState<CSSProperties>({})
   useLayoutEffect(() => {
     if (!active || !anchor.current) return
