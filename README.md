@@ -57,14 +57,15 @@ npm pack --pack-destination dist
 
 默认构建在临时目录编译与检查成功后替换 lib，保留声明的静态资源并移除历史输出；失败保留上一份产物。tsdown.config.ts 用于手动配置接入，旧 wrapper/checker 入口仍可单独调用。验收报告使用独立运行目录并记录具体产物路径与 SHA-256，失败也生成本次报告。UI 三个基线缺失任何一个时覆盖为 INCOMPLETE。
 
-- [0.2 API 与组合接入](docs/api-v2.md)
-- [0.2 升级说明](docs/upgrade-0.2.md)
-- [0.3 升级说明](docs/upgrade-0.3.md)
-- [脚本与开发交付流程](docs/workflow.md)
+- [文档索引](docs/README.md)
+- [0.2 API 与组合接入](docs/guide/api-v2.md)
+- [0.2 升级说明](docs/release/upgrade-0.2.md)
+- [0.3 升级说明](docs/release/upgrade-0.3.md)
+- [脚本与开发交付流程](docs/guide/workflow.md)
 - [公共库 API](packages/plugin-kit/README.md)
-- [UI 组件与最小示例](docs/ui.md)
-- [兼容验收记录](docs/compatibility.md)
-- [跨项目对比与修订设计（0.2 实施依据）](docs/cross-project-design-2026-10-08.md)
+- [UI 组件与最小示例](docs/guide/ui.md)
+- [兼容验收记录](docs/compat/compatibility.md)
+- [跨项目对比与修订设计（0.2 实施依据）](docs/history/cross-project-design-2026-10-08.md)
 - [可选 Host 路由](examples/communication/host.ts) / [页面请求](examples/communication/client.ts)
 - [完整工作台](examples/workbench/page.tsx)
 

@@ -1,14 +1,28 @@
+# dependencies
 node_modules/
+.npm-cache/
+.pnpm-store/
+
+# build outputs
 lib/
+packages/*/lib/
+dist/
 *.tgz
 *.tar
-dist/
-artifacts/
-.npm-cache/
-packages/*/lib/
-packages/plugin-kit/docs/
 .dpk-build-*/
 .dpk-build.lock/
-.tmp_analyze/
-*.log
+*.tsbuildinfo
 
+# generated package docs (copied from docs/ by scripts/sync-kit-docs.mjs)
+packages/plugin-kit/docs/
+
+# acceptance runs, screenshots and logs
+artifacts/
+
+# scratch
+.tmp_analyze/
+.tmp/
+coverage/
+*.log
+.DS_Store
+Thumbs.db

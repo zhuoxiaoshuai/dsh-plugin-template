@@ -2,6 +2,8 @@
 
 日期：2026-10-14。根模板与公共库版本：0.3.0。业务试点：dsh-api-workbench@0.2.19。
 
+> 历史记录。0.3.0 交付后仓库做过一次产物清理：旧验收运行（`run-jyk1u5`、`run-Y8NytP` 等）与 `dist/kit/0.3.0` 归档已删除，文中相应证据改为纯文本；kit 开发包链接指向现存 `dist/kit/0.3.1`。
+
 ## 实施结果
 
 | 原审查问题 | 本轮修正 | 验证 |
@@ -43,19 +45,19 @@ workbench 消费者恢复依赖时，npm ci --offline 曾被工具链可选平�
 - 重复 wrapper 幂等；相同编译输出经旧/新 wrapper 后，导出属性、模块标记、inject 与 sourcemap 引用等价。
 - 受控 PAT fixture 仍被拒绝，验证后已恢复正常生成产物。
 
-回退材料保存在 [原始配置与脚本备份](../artifacts/implementation-0.3/pilot/original-files)。恢复其中 package.json、package-lock.json、.gitignore 和两个构建适配脚本，重新按锁文件安装并构建即可；没有业务数据迁移。
+回退材料保存在 [原始配置与脚本备份](../../artifacts/implementation-0.3/pilot/original-files)。恢复其中 package.json、package-lock.json、.gitignore 和两个构建适配脚本，重新按锁文件安装并构建即可；没有业务数据迁移。
 
 ## 交付与证据索引
 
-- [kit 开发包](../dist/kit/0.3.0/dsh-plugin-kit-0.3.0.tgz)，[文件清单与 SHA](../dist/kit/0.3.0/manifest.json)，[SHA256SUMS](../dist/kit/0.3.0/SHA256SUMS)。同版本不同内容拒绝覆盖。
-- [空白模板插件包](../dist/template/0.3.0/dsh-plugin-template-0.3.0.tgz)，[模板产物记录](../dist/template/0.3.0/manifest.json)。
-- [可编辑的示例工程](../artifacts/generated-0.3/sidebar/README.md)。七种验收工程也分别保留在包验收运行目录，成功后删除开发 node_modules，保留源码和日志。
-- [最终检查记录](../artifacts/implementation-0.3/final-check.json)，[完整检查日志](../artifacts/implementation-0.3/final-check.log)。
-- [七场景包验收](../artifacts/package/run-jyk1u5/report.json)。最终 kit、该报告内 kit 与试点 vendor 的 SHA-256 相同。
-- [三基线浏览器矩阵](../artifacts/ui-baselines/run-54baml/report.json)。各场景独立报告及截图由 reportPath 定位。
-- [空白页真实 Web 宿主](../artifacts/host/run-Y8NytP/report.json)，[workbench 真实 Web 宿主](../artifacts/host/run-fus2gH/report.json)。
-- [API 工作台试点报告](../artifacts/implementation-0.3/pilot/report.json)，[迁移前快照](../artifacts/implementation-0.3/pilot/before/snapshot.json)，[迁移后快照](../artifacts/implementation-0.3/pilot/after/snapshot.json)，[原测试及构建日志](../artifacts/implementation-0.3/pilot/after/check.log)。
-- [最终等价与依赖比较](../artifacts/implementation-0.3/final-comparison.json)。
-- [0.3 升级说明](upgrade-0.3.md)，[脚本与开发交付职责](workflow.md)。
+- kit 开发包 `dist/kit/0.3.1/dsh-plugin-kit-0.3.1.tgz`，[文件清单与 SHA](../../dist/kit/0.3.1/manifest.json)，[SHA256SUMS](../../dist/kit/0.3.1/SHA256SUMS)。同版本不同内容拒绝覆盖。
+- [空白模板插件包](../../dist/template/0.3.0/dsh-plugin-template-0.3.0.tgz)，[模板产物记录](../../dist/template/0.3.0/manifest.json)。
+- [可编辑的示例工程](../../artifacts/generated-0.3/sidebar/README.md)。七种验收工程也分别保留在包验收运行目录，成功后删除开发 node_modules，保留源码和日志。
+- [最终检查记录](../../artifacts/implementation-0.3/final-check.json)，[完整检查日志](../../artifacts/implementation-0.3/final-check.log)。
+- 七场景包验收（历史运行 `run-jyk1u5`，产物已清理）。最终 kit、该报告内 kit 与试点 vendor 的 SHA-256 相同。
+- [三基线浏览器矩阵](../../artifacts/ui-baselines/run-54baml/report.json)。各场景独立报告及截图由 reportPath 定位。
+- 空白页真实 Web 宿主（历史运行 `run-Y8NytP`，产物已清理），[workbench 真实 Web 宿主](../../artifacts/host/run-fus2gH/report.json)。
+- [API 工作台试点报告](../../artifacts/implementation-0.3/pilot/report.json)，[迁移前快照](../../artifacts/implementation-0.3/pilot/before/snapshot.json)，[迁移后快照](../../artifacts/implementation-0.3/pilot/after/snapshot.json)，[原测试及构建日志](../../artifacts/implementation-0.3/pilot/after/check.log)。
+- [最终等价与依赖比较](../../artifacts/implementation-0.3/final-comparison.json)。
+- [0.3 升级说明](../release/upgrade-0.3.md)，[脚本与开发交付职责](../guide/workflow.md)。
 
 根仓库与试点仓库当前都是已有未跟踪文件的工作区，未创建提交或推送。修改前模板配置/脚本/公共库备份位于 artifacts/implementation-0.3/before；保留原有历史产物。
