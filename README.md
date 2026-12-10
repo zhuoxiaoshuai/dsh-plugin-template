@@ -11,7 +11,7 @@
 ## 这个仓库解决什么问题
 
 - 想要一个能装进 DSH、能打开右侧栏页面的最小工程，而不是从零拼 Host、Client、`cordis.patch.yml` 和包清单。
-- 生成出来的工程直接带构建脚本、契约检查和一份能跑的业务测试，第一次 `npm run check` 就有真实断言。
+- 生成出来的工程直接带构建脚本和契约检查，`sidebar` 与 `full` 还带一份能跑的业务测试，第一次 `npm run check` 就有真实断言。
 - 需要多个入口形态：空白页、资源工作台、宿主工具、技能资源，或者两者合一的单包。
 - 希望插件的产物格式（ESM Host、CJS factory Client、sourcemap、types、exports）由工具保证，而不是每个插件各写一套。
 
