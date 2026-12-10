@@ -11,6 +11,24 @@
     "kind": "sidebar"
   },
   "description": "Minimal DeepSeek Harness plugin template that opens a blank right-sidebar page",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhuoxiaoshuai/dsh-plugin-template.git"
+  },
+  "homepage": "https://github.com/zhuoxiaoshuai/dsh-plugin-template#readme",
+  "bugs": {
+    "url": "https://github.com/zhuoxiaoshuai/dsh-plugin-template/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "plugin-template",
+    "plugin-kit",
+    "cordis",
+    "sidebar"
+  ],
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
     "dsh": ">=0.2.2-rc.2 <0.3.0"
