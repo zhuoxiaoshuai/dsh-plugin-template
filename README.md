@@ -2,11 +2,15 @@
 
 可运行的 DeepSeek Harness 右侧栏插件模板，附带版本化的构建与 UI 公共库 `dsh-plugin-kit`。模板用来快速生成可安装、可验收的插件工程；公共库负责构建、包契约校验和宿主组件接入。
 
-![Node](https://img.shields.io/badge/Node-^24.22.3%20%7C%7C%20%3E%3D26.13.1-339933?style=flat-square)
-![React](https://img.shields.io/badge/React-19.3-61dafb?style=flat-square)
-![DSH](https://img.shields.io/badge/DSH-0.2.x-1f6feb?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-41%2F41%20passing-brightgreen?style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
+[![DSH plugin](https://img.shields.io/badge/DSH-plugin-1f6feb?style=flat-square)](#这个仓库解决什么问题)
+[![Plugin template](https://img.shields.io/badge/plugin-template-8957e5?style=flat-square)](#快速开始)
+[![5 presets](https://img.shields.io/badge/5%20presets-sidebar%20%7C%20workbench%20%7C%20host--tools%20%7C%20skill%20%7C%20full-d97706?style=flat-square)](#预设)
+[![Contract checked](https://img.shields.io/badge/contract-checked-brightgreen?style=flat-square)](#亮点)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6?style=flat-square)](#版本与兼容)
+[![React](https://img.shields.io/badge/React-19.3-61dafb?style=flat-square)](#版本与兼容)
+[![Node](https://img.shields.io/badge/Node-24-339933?style=flat-square)](#环境要求)
+[![CI](https://img.shields.io/github/actions/workflow/status/zhuoxiaoshuai/dsh-plugin-template/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/zhuoxiaoshuai/dsh-plugin-template/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
 ## 这个仓库解决什么问题
 

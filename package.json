@@ -26,8 +26,13 @@
     "dsh-plugin",
     "plugin-template",
     "plugin-kit",
+    "right-sidebar",
+    "workbench",
+    "host-tools",
+    "multi-page",
     "cordis",
-    "sidebar"
+    "typescript",
+    "esm"
   ],
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
