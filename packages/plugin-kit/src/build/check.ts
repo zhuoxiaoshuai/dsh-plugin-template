@@ -35,11 +35,12 @@ function coversFile(files: string[], target: string): boolean {
     return pattern === target || target.startsWith(pattern + '/') || pattern.endsWith('/**') && target.startsWith(pattern.slice(0, -3))
   })
 }
-/** Package contract of DSH 0.2.3-alpha.4: manifest version, host range, typed exports, packed files. */
+/** Package contract of DSH 0.2.3-alpha.4: manifest version, optional host range, typed exports, packed files. */
 export function checkPackageManifest(pkg: PackageManifest): void {
   if (pkg.dsh?.manifestVersion !== 1) throw new Error('dsh.manifestVersion must be 1')
+  // engines.dsh 是可选的版本门禁声明；宿主不做安装期门禁，声明了才校验区间。
   const dsh = pkg.engines?.dsh
-  if (typeof dsh !== 'string' || !/>=\s*0\.2\.[0-9]/.test(dsh) || !/<\s*0\.3\.0/.test(dsh)) throw new Error('engines.dsh must admit 0.2.x and exclude 0.3.x: ' + dsh)
+  if (dsh !== undefined && (typeof dsh !== 'string' || !/>=\s*0\.2\.[0-9]/.test(dsh) || !/<\s*0\.3\.0/.test(dsh))) throw new Error('engines.dsh, when declared, must admit 0.2.x and exclude 0.3.x: ' + dsh)
   const entry = pkg.exports?.['.']
   if (!entry || typeof entry !== 'object' || !entry.types || !entry.default) throw new Error('exports["."] must declare both types and default')
   if (!entry.types.startsWith('./lib/types/') || !entry.default.startsWith('./lib/')) throw new Error('Host exports must point inside lib: ' + JSON.stringify(entry))

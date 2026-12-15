@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import vm from 'node:vm'
 import type { UserConfig } from 'tsdown'
 import { checkBasicPlugin, checkTemplatePlugin } from './build/check.ts'
-export { checkModuleFormat, checkBasicPlugin, checkTemplatePlugin } from './build/check.ts'
+export { checkModuleFormat, checkBasicPlugin, checkTemplatePlugin, checkPackageManifest } from './build/check.ts'
 import { buildInStaging } from './build/staging.ts'
 export { checkResources } from './build/resources.ts'
 export interface PackageManifest {

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, writeFile, readFile, readdir } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
-import { buildPlugin, checkModuleFormat, checkBasicPlugin, checkTemplatePlugin, wrapClient } from '../packages/plugin-kit/lib/build.js'
+import { buildPlugin, checkModuleFormat, checkBasicPlugin, checkTemplatePlugin, checkPackageManifest, wrapClient } from '../packages/plugin-kit/lib/build.js'
 import { createRun, coverageStatus } from '../scripts/support/run.mjs'
 import { command } from '../scripts/support/process.mjs'
 
@@ -66,6 +66,18 @@ test('wrapping retains factory exports and sourcemap reference without nested wr
   assert.equal(await readFile(join(root, 'lib/client.js'), 'utf8'), first)
   assert.equal(first.match(/window\.__ModuleLoader__\.load/g).length, 1)
   assert.ok(first.endsWith('//# sourceMappingURL=client.js.map\n'))
+})
+test('package contract treats engines.dsh as optional but validates a declared range', () => {
+  const manifest = {
+    name: 'manifest-test', type: 'module', main: 'lib/index.js', types: 'lib/types/index.d.ts',
+    exports: { '.': { types: './lib/types/index.d.ts', default: './lib/index.js' } },
+    files: ['lib'], dsh: { manifestVersion: 1 },
+  }
+  checkPackageManifest(manifest)
+  checkPackageManifest({ ...manifest, engines: { node: '>=24', dsh: '>=0.2.2-rc.2 <0.3.0' } })
+  assert.throws(() => checkPackageManifest({ ...manifest, engines: { dsh: '>=0.1.2-rc.1 <0.2.0' } }), /engines\.dsh/)
+  assert.throws(() => checkPackageManifest({ ...manifest, dsh: { manifestVersion: 0 } }), /manifestVersion/)
+  assert.throws(() => checkPackageManifest({ ...manifest, exports: { '.': './lib/index.js' } }), /exports\["\."\]/)
 })
 test('run failures replace stale latest evidence and preserve primary errors despite cleanup failures', async () => {
   const root = resolve('artifacts/run-tests')

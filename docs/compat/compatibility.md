@@ -1,6 +1,6 @@
 # Plugin Kit 0.3 分层验收记录
 
-日期：2026-12-08；交付版本：`dsh-plugin-kit@0.3.1`，源码基线 `0.2.3-alpha.4`（commit `da0d984253`）。源码核对、夹具、浏览器行为及完整宿主分别记录，不能互相替代。0.2 历史记录保留在 [compatibility-0.2.md](compatibility-0.2.md)。
+日期：2026-12-15；交付版本：`dsh-plugin-kit@0.4.0`，源码基线 `0.2.3-alpha.4`（commit `da0d984253`）。源码核对、夹具、浏览器行为及完整宿主分别记录，不能互相替代。0.2 历史记录保留在 [compatibility-0.2.md](compatibility-0.2.md)。
 
 ## 宿主与组件基线
 
@@ -27,7 +27,7 @@
 
 ## 独立消费与实际打包
 
-`npm run test:package`：sidebar、workbench、host-tools、skill、custom、skill-directory、filesystem-skill 从 vendor tgz 独立安装、类型检查、单次构建后产物检查与 prepack 打包。校验 tgz 含 host/client JS、sourcemap、`lib/types/**/*.d.ts` 与 declaration map；包清单含 `dsh.manifestVersion: 1`、`engines.dsh`、带 types 条件的 exports 和覆盖宿主/客户端/资源的 `files`。
+`npm run test:package`：sidebar、workbench、host-tools、skill、custom、skill-directory、filesystem-skill 从 vendor tgz 独立安装、类型检查、单次构建后产物检查与 prepack 打包。校验 tgz 含 host/client JS、sourcemap、`lib/types/**/*.d.ts` 与 declaration map；包清单含 `dsh.manifestVersion: 1`、可选的 `engines.dsh`、带 types 条件的 exports 和覆盖宿主/客户端/资源的 `files`。
 
 生成项目写入 `.npmrc` 的 `legacy-peer-deps=true`，规避 npm 10 在解析 tsdown 可选 peer `@vitejs/devtools` 时的 `edgesOut` 崩溃。host-tools 场景显式声明 `dsh-tools` 的宿主 peer 开发依赖，保证隔离安装后可加载。
 

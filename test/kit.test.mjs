@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { registerSidebarPage, cleanupStack } from '../packages/plugin-kit/lib/client.js'
 import { createSidebarFixture } from '../packages/plugin-kit/lib/testing.js'
 import { requestJson, TransportError, createPageRequestScope } from '../packages/plugin-kit/lib/http.js'
-import { jsonRouteHandler, registerJsonRoute, pluginVersion } from '../packages/plugin-kit/lib/host.js'
+import { registerJsonRoute, jsonRouteHandler, pluginVersion } from '../packages/plugin-kit/lib/host.js'
+import { registerWorksetDeclaration, effectWorksetDeclaration } from '../packages/plugin-kit/lib/workset.js'
 import { createPluginBuildConfig } from '../packages/plugin-kit/lib/build.js'
 import { createServer, request } from 'node:http'
 
@@ -109,4 +110,30 @@ test('createPluginBuildConfig injects package.json version into host and client 
   assert.equal(configs.length, 2)
   assert.equal(configs[0].define.__PLUGIN_VERSION__, JSON.stringify('1.2.3'))
   assert.equal(configs[1].define.__PLUGIN_VERSION__, JSON.stringify('1.2.3'))
+})
+test('workset seam registers once, re-attaches on service refresh and unregisters on removal', () => {
+  const registered = []
+  const listeners = new Map()
+  let service = { register: declaration => { registered.push(declaration); return () => registered.splice(registered.indexOf(declaration), 1) } }
+  const ctx = { reflect: { get: name => name === 'worksetEntries' ? service : undefined }, on: (name, listener) => { listeners.set(name, listener); return () => listeners.delete(name) } }
+  const declaration = { plugin: 'demo', group: '工具', tools: ['demo_run'] }
+  const dispose = registerWorksetDeclaration(ctx, declaration)
+  assert.deepEqual(registered, [declaration])
+  listeners.get('internal/service')('worksetEntries', service)
+  assert.equal(registered.length, 1, 'the same service instance does not register twice')
+  const replacement = { register: (value) => { registered.push(value); return () => registered.splice(registered.indexOf(value), 1) } }
+  listeners.get('internal/service')('worksetEntries', replacement)
+  assert.equal(registered.length, 1, 'a replaced service takes over the declaration')
+  listeners.get('internal/service')('worksetEntries', undefined)
+  assert.equal(registered.length, 0)
+  dispose()
+  assert.equal(listeners.size, 0)
+})
+test('workset seam tolerates hosts without effect and without the service', () => {
+  const declaration = { plugin: 'demo', group: '工具', tools: ['demo_run'] }
+  assert.equal(typeof registerWorksetDeclaration({}, declaration), 'function')
+  let disposed = false
+  const stop = effectWorksetDeclaration({ effect: body => { body(); return () => { disposed = true } } }, declaration, 'demo')
+  stop()
+  assert.equal(disposed, true)
 })

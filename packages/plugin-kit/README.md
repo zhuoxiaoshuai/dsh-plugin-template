@@ -1,6 +1,16 @@
-# dsh-plugin-kit 0.3.1
+# dsh-plugin-kit 0.4.0
 
-构建时公共库，按子入口导入：/client、/ui、/host、/http、/build、/testing。没有总入口，避免浏览器误引入 Node 或 UI；不是 DSH 服务插件。详细类型随 tgz 的 lib/*.d.ts 交付。
+构建时公共库，按子入口导入：/client、/ui、/host、/http、/build、/testing、/workset。没有总入口，避免浏览器误引入 Node 或 UI；不是 DSH 服务插件。详细类型随 tgz 的 lib/*.d.ts 交付。
+
+## 工作集接缝
+
+```ts
+import { effectWorksetDeclaration } from 'dsh-plugin-kit/workset'
+effectWorksetDeclaration(ctx, { plugin: 'demo', group: '工具', tools: ['demo_run'], instanceArg: 'connectionId',
+  instances: () => [{ id: 'c1', label: '主库', environment: 'sit' }] }, 'demo: workset declaration')
+```
+
+只依赖宿主 `reflect` 与 `internal/service` 事件：工作集可能晚于插件加载，也可能在运行中被替换，接缝会重新登记并在插件卸载时注销。工作集未安装时什么都不做，插件照常工作。例外：工作集包自身的 `WorksetEntries` 是这份契约的实现方，它不从本子入口导入。
 
 ## 原生页签
 
