@@ -50,7 +50,7 @@
    npm run create-plugin -- --dir ./artifacts/my-plugin --name dsh-my-plugin --id my-plugin --label 我的插件 --preset sidebar
    ```
 
-3. 进入生成目录并安装依赖。工程自带 `vendor/dsh-plugin-kit-0.3.1.tgz`，通过相对 `file:` 依赖安装，不引用本仓库路径。
+3. 进入生成目录并安装依赖。工程自带 `vendor/dsh-plugin-kit-0.4.0.tgz`，通过相对 `file:` 依赖安装，不引用本仓库路径。
 
    ```sh
    cd artifacts/my-plugin
@@ -129,7 +129,7 @@ my-plugin/
 | `npm run test:ui:baselines` | 依次验证提供的公共组件源码基线 | 需要 `DPK_RC2_SRC` 等源码目录，缺失记 NOT_RUN |
 | `npm run test:package` | 七种场景从 tgz 隔离安装、构建、打包 | 无 |
 | `npm run test:host` | 已安装 DSH 的一次性 profile 验收 | `DSH_DESKTOP_APP` 或默认安装路径 |
-| `npm run pack:kit` | 生成 `dist/kit/0.3.1/dsh-plugin-kit-0.3.1.tgz` + manifest/SHA256SUMS | 无 |
+| `npm run pack:kit` | 生成 `dist/kit/0.4.0/dsh-plugin-kit-0.4.0.tgz` + manifest/SHA256SUMS | 无 |
 | `npm pack --pack-destination dist` | 打包本模板 | 先构建 |
 
 `test:host` 使用一次性 `DSH_HOME`，不碰日常 profile。脚本按 `DSH_DESKTOP_APP` → `D:/install/DeepSeek Harness` → `D:/install/deepseek herness` → `%LOCALAPPDATA%/Programs` 顺序探测安装目录；工作台宿主验收可用 `DSH_TEST_PLUGIN_DIR` 指向生成并安装依赖的 workbench 目录。
@@ -155,7 +155,7 @@ my-plugin/
 | 部分 | 版本 |
 | --- | --- |
 | 根模板 `dsh-plugin-template` | 0.3.0 |
-| 公共库 `dsh-plugin-kit` | 0.3.1 |
+| 公共库 `dsh-plugin-kit` | 0.4.0 |
 | DSH 宿主 | `engines.dsh: >=0.2.2-rc.2 <0.3.0`；源码基线 0.2.3-alpha.4，安装版实测 0.2.2-rc.5 |
 | React / ReactDOM | 19.3.1（peer，保持 external） |
 | Node | `^24.22.3 || >=26.13.1` |
