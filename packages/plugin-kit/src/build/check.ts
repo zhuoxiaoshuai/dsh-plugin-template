@@ -8,7 +8,10 @@ import { createSidebarFixture, createHostFixture } from '../testing.ts'
 import { nodeModules, reactModules, type PackageManifest } from '../build.ts'
 import { checkResources } from './resources.ts'
 import { SOURCE_CLIENT_PACKAGE_SET } from './client-packages.ts'
-export interface CheckedPlugin { pkg: PackageManifest; host?: Record<string, any>; client?: Record<string, any>; source?: string; pageDefinitions?: Map<string, Record<string, unknown>> }
+/** Package-contract level: template fails on every rule, baseline only on declared-but-wrong values. */
+export type CheckMode = 'baseline' | 'template'
+export interface CheckReport { mode: CheckMode; errors: string[]; warnings: string[] }
+export interface CheckedPlugin { pkg: PackageManifest; mode: CheckMode; warnings: string[]; host?: Record<string, any>; client?: Record<string, any>; source?: string; pageDefinitions?: Map<string, Record<string, unknown>> }
 /** deepseek-harness source snapshot that owns this client package list. */
 export const BASELINE_DSH_VERSION = '0.2.3-alpha.4'
 /** Client package rows declared by source commit da0d984253; dsh.client.inject may only name these. */
@@ -35,27 +38,56 @@ function coversFile(files: string[], target: string): boolean {
     return pattern === target || target.startsWith(pattern + '/') || pattern.endsWith('/**') && target.startsWith(pattern.slice(0, -3))
   })
 }
-/** Package contract of DSH 0.2.3-alpha.4: manifest version, host range, typed exports, packed files. */
-export function checkPackageManifest(pkg: PackageManifest): void {
-  if (pkg.dsh?.manifestVersion !== 1) throw new Error('dsh.manifestVersion must be 1')
-  const dsh = pkg.engines?.dsh
-  if (typeof dsh !== 'string' || !/>=\s*0\.2\.[0-9]/.test(dsh) || !/<\s*0\.3\.0/.test(dsh)) throw new Error('engines.dsh must admit 0.2.x and exclude 0.3.x: ' + dsh)
+function admitsDsh02(value: unknown): boolean {
+  return typeof value === 'string' && />=\s*0\.2\.[0-9]/.test(value) && /<\s*0\.3\.0/.test(value)
+}
+/**
+ * Package contract v2. `pluginKit.checks` selects the level: `template` (generated projects)
+ * fails every rule, `baseline` (existing repositories) only fails values that are declared
+ * but wrong. `kind: "custom"` no longer exempts anyone; omitting `checks` means baseline.
+ */
+export function checkPackageManifest(pkg: PackageManifest): CheckReport {
+  const declared = pkg.pluginKit?.checks
+  const report: CheckReport = { mode: declared === 'template' ? 'template' : 'baseline', errors: [], warnings: [] }
+  if (declared === undefined) report.warnings.push('pluginKit.checks is not declared; applying the baseline contract')
+  else if (declared !== 'template' && declared !== 'baseline') report.errors.push('pluginKit.checks must be template or baseline: ' + String(declared))
+  const strict = report.mode === 'template'
+  // Missing declarations are errors only under template; wrong declarations always are.
+  const rule = (present: boolean, valid: boolean, message: string) => {
+    if (present && valid) return
+    if (present || strict) report.errors.push(message)
+    else report.warnings.push(message)
+  }
+  const soft = (valid: boolean, message: string) => {
+    if (!valid) (strict ? report.errors : report.warnings).push(message)
+  }
+  rule(pkg.dsh?.manifestVersion !== undefined, pkg.dsh?.manifestVersion === 1, 'dsh.manifestVersion must be 1')
+  rule(pkg.engines?.dsh !== undefined, admitsDsh02(pkg.engines?.dsh), 'engines.dsh must admit 0.2.x and exclude 0.3.x: ' + pkg.engines?.dsh)
+  const identity = pkg.pluginKit?.pluginId
+  if (identity === undefined) (strict ? report.errors : report.warnings).push('pluginKit.pluginId is not declared')
+  else rule(true, /^[a-z][a-z0-9-]*$/.test(identity), 'pluginKit.pluginId must match ^[a-z][a-z0-9-]*$: ' + identity)
   const entry = pkg.exports?.['.']
-  if (!entry || typeof entry !== 'object' || !entry.types || !entry.default) throw new Error('exports["."] must declare both types and default')
-  if (!entry.types.startsWith('./lib/types/') || !entry.default.startsWith('./lib/')) throw new Error('Host exports must point inside lib: ' + JSON.stringify(entry))
-  if (pkg.main !== entry.default.slice(2) || pkg.types !== entry.types.slice(2)) throw new Error('main/types must mirror exports["."]')
+  if (entry && typeof entry === 'object') rule(true, !!entry.types?.startsWith('./lib/types/') && !!entry.default?.startsWith('./lib/'), 'Host exports must declare types under ./lib/types/ and default under ./lib/: ' + JSON.stringify(entry))
+  else soft(false, 'exports["."] must declare both types and default')
+  const hostBundle = entry && typeof entry === 'object' ? entry.default : undefined
+  const typeEntry = entry && typeof entry === 'object' ? entry.types : undefined
+  if (hostBundle && typeEntry) rule(pkg.main !== undefined && pkg.types !== undefined, pkg.main === hostBundle.slice(2) && pkg.types === typeEntry.slice(2), 'main/types must mirror exports["."]')
   const files = pkg.files ?? []
-  if (!coversFile(files, entry.default.slice(2))) throw new Error('files omits host bundle: ' + entry.default)
-  if (pkg.dsh.client) {
-    if (pkg.dsh.client.platform !== 'web') throw new Error('dsh.client.platform must be web')
-    const client = pkg.exports?.['./client']
-    if (!client || typeof client !== 'object' || client.types !== './lib/types/client/index.d.ts' || client.default !== './lib/client.js') throw new Error('exports["./client"] must declare typed lib targets')
-    if (!coversFile(files, 'lib/client.js') || !coversFile(files, 'lib/client.js.map')) throw new Error('files omits client bundle')
+  if (hostBundle) soft(coversFile(files, hostBundle.slice(2)), 'files omits host bundle: ' + hostBundle)
+  const client = pkg.dsh?.client
+  if (client) {
+    rule(client.platform !== undefined, client.platform === 'web', 'dsh.client.platform must be web')
+    const clientEntry = pkg.exports?.['./client']
+    rule(clientEntry !== undefined, !!clientEntry && typeof clientEntry === 'object' && clientEntry.types === './lib/types/client/index.d.ts' && clientEntry.default === './lib/client.js', 'exports["./client"] must declare typed lib targets')
+    soft(coversFile(files, 'lib/client.js') && coversFile(files, 'lib/client.js.map'), 'files omits client bundle')
   }
   for (const resource of pkg.pluginKit?.resources ?? []) {
     const path = typeof resource === 'string' ? resource : resource.path
-    if (!coversFile(files, path)) throw new Error('files omits declared resource: ' + path)
+    if (!coversFile(files, path)) report.errors.push('files omits declared resource: ' + path)
   }
+  // Client package whitelist and external rules are hard errors in both modes.
+  try { checkClientInject(pkg) } catch (error) { report.errors.push((error as Error).message) }
+  return report
 }
 export function checkPatch(source: string, pkg: PackageManifest) {
   const doc = parseDocument(source, { schema: 'core', customTags: [], uniqueKeys: true })
@@ -73,16 +105,15 @@ export function checkPatch(source: string, pkg: PackageManifest) {
 /** Load module exports and validate format without invoking business apply(). */
 export async function checkModuleFormat(root: string): Promise<CheckedPlugin> {
   const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as PackageManifest
-  const identity = pkg.pluginKit?.pluginId
-  if (!identity || !/^[a-z][a-z0-9-]*$/.test(identity)) throw new Error('pluginKit.pluginId is required')
-  checkClientInject(pkg)
-  if (pkg.pluginKit?.checks !== 'base' && pkg.pluginKit?.kind !== 'custom') checkPackageManifest(pkg)
+  const report = checkPackageManifest(pkg)
+  if (report.errors.length) throw new Error(report.errors.join('\n'))
+  const identity = pkg.pluginKit?.pluginId ?? pkg.name
   checkPatch(await readFile(join(root, 'cordis.patch.yml'), 'utf8'), pkg)
   const host = await readFile(join(root, 'lib/index.js'), 'utf8')
   if (pkg.type !== 'module' || !/(^|[\n;])\s*(export|import)\s/m.test(host) || host.includes('window.__ModuleLoader__')) throw new Error('Host must be ESM')
   const hostExports = await import(pathToFileURL(join(root, 'lib/index.js')).href + '?contract=' + Date.now())
   if (hostExports.name !== identity || typeof hostExports.apply !== 'function') throw new Error('Host exports invalid')
-  if (!pkg.dsh?.client) return { pkg, host: hostExports }
+  if (!pkg.dsh?.client) return { pkg, mode: report.mode, warnings: report.warnings, host: hostExports }
   const source = await readFile(join(root, 'lib/client.js'), 'utf8')
   const registrations: { id: string; factory: (require: (id: string) => unknown) => Record<string, any> }[] = []
   vm.runInNewContext(source, { window: { __ModuleLoader__: { load: (value: typeof registrations[number]) => registrations.push(value) } } }, { timeout: 1000 })
@@ -97,14 +128,18 @@ export async function checkModuleFormat(root: string): Promise<CheckedPlugin> {
     return new Proxy({}, { get: (_target, key) => key === '__esModule' ? true : () => { throw new Error('Host capability unavailable: ' + String(key)) } })
   })
   if (client.name !== identity || typeof client.apply !== 'function') throw new Error('Client exports invalid')
-  if (!Array.isArray(client.inject) || !client.inject.includes('sessions') || !client.inject.includes('uiSession')) throw new Error('Client service injection invalid')
-  return { pkg, host: hostExports, client, source }
+  if (!Array.isArray(client.inject) || !client.inject.includes('sessions') || !client.inject.includes('uiSession')) downgrade(report, 'Client service injection invalid')
+  return { pkg, mode: report.mode, warnings: report.warnings, host: hostExports, client, source }
+}
+function downgrade(report: CheckReport, message: string): void {
+  if (report.mode === 'template') throw new Error(message)
+  report.warnings.push(message)
 }
 export async function checkBasicPlugin(root: string): Promise<CheckedPlugin> {
   const checked = await checkModuleFormat(root)
-  const { pkg, host, client } = checked
-  const identity = pkg.pluginKit!.pluginId
-  if (pkg.pluginKit?.checks !== 'base' && ['host-tools', 'skill'].includes(pkg.pluginKit?.kind ?? '') && !pkg.pluginKit?.patchEntries) {
+  const { pkg, host, client, mode } = checked
+  const identity = pkg.pluginKit?.pluginId ?? pkg.name
+  if (mode === 'template' && ['host-tools', 'skill'].includes(pkg.pluginKit?.kind ?? '') && !pkg.pluginKit?.patchEntries) {
     const fixture = createHostFixture()
     try {
       await host!.apply(fixture.context)
@@ -124,7 +159,11 @@ export async function checkBasicPlugin(root: string): Promise<CheckedPlugin> {
       for (const page of pages) {
         const tab = fixture.tabs.get(page.id)
         if (!tab || tab.kind !== (page.kind ?? page.id) || !fixture.registrations.has('sidebar.right.pane.tab:' + (page.seatKey ?? page.id))) throw new Error('Runtime page identity invalid: ' + page.id)
-        if (pkg.pluginKit?.checks !== 'base' && pkg.pluginKit?.kind !== 'custom' && (!Array.isArray(tab.guide) || !tab.guide.length)) throw new Error('Template page guide missing')
+        const guideMissing = !Array.isArray(tab.guide) || !tab.guide.length
+        if (guideMissing) {
+          if (mode === 'template') throw new Error('Template page guide missing')
+          checked.warnings.push('Template page guide missing: ' + page.id)
+        }
         if (page.entry !== false && !fixture.registrations.has('conversation.input.left:' + (page.entryId ?? identity + ':' + page.id + ':entry'))) throw new Error('Runtime page entry invalid')
       }
       for (const slot of slots) if (!fixture.registrations.has(slot.name + ':' + (slot.key ?? slot.id))) throw new Error('Runtime slot missing: ' + slot.name)

@@ -103,7 +103,7 @@ test('pluginVersion falls back to dev until a consumer build injects package.jso
 test('createPluginBuildConfig injects package.json version into host and client defines', () => {
   const configs = createPluginBuildConfig({
     name: 'example', version: '1.2.3', type: 'module',
-    pluginKit: { pluginId: 'example', kind: 'custom', checks: 'base' },
+    pluginKit: { pluginId: 'example', kind: 'custom', checks: 'baseline' },
     dsh: { client: { inject: [] } },
   })
   assert.equal(configs.length, 2)

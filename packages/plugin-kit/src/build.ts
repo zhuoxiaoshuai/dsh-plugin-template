@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import vm from 'node:vm'
 import type { UserConfig } from 'tsdown'
 import { checkBasicPlugin, checkTemplatePlugin } from './build/check.ts'
-export { checkModuleFormat, checkBasicPlugin, checkTemplatePlugin } from './build/check.ts'
+export { checkModuleFormat, checkBasicPlugin, checkTemplatePlugin, checkPackageManifest } from './build/check.ts'
+export type { CheckMode, CheckReport, CheckedPlugin } from './build/check.ts'
 import { buildInStaging } from './build/staging.ts'
 export { checkResources } from './build/resources.ts'
 export interface PackageManifest {
@@ -18,7 +19,7 @@ export interface PackageManifest {
     entry?: { host?: string; client?: string; workers?: Record<string, string> }
     pages?: { id: string; kind?: string; seatKey?: string; entry?: boolean; entryId?: string }[]; slots?: { name: string; key?: string; id?: string }[]
     resources?: (string | { path: string; kind?: 'file' | 'directory' | 'worker' })[]
-    checks?: 'base' | 'template'
+    checks?: 'baseline' | 'template'
     patchEntries?: { name: string; id: string }[]
   }
 }
@@ -69,8 +70,9 @@ export async function wrapClient(root: string): Promise<void> {
 }
 export async function checkPlugin(root: string): Promise<void> {
   const checked = await checkBasicPlugin(root)
-  if (checked.pkg.pluginKit?.checks !== 'base' && checked.pkg.pluginKit?.kind !== 'custom') await checkTemplatePlugin(root, checked)
-  console.log('DSH spec conformance OK (host=ESM, client=__ModuleLoader__ CJS factory when enabled)')
+  if (checked.mode === 'template' && ['sidebar', 'workbench'].includes(checked.pkg.pluginKit?.kind ?? '')) await checkTemplatePlugin(root, checked)
+  for (const warning of checked.warnings) console.warn('DSH contract warning: ' + warning)
+  console.log('DSH spec conformance OK (' + checked.mode + (checked.warnings.length ? ', ' + checked.warnings.length + ' warnings' : '') + ')')
 }
 export async function buildPlugin(root = process.cwd()): Promise<void> {
   const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as PackageManifest

@@ -59,9 +59,44 @@ import { buildPlugin } from 'dsh-plugin-kit/build'
 await buildPlugin()
 ```
 
-manifest.pluginKit 声明 pluginId/kind，Client 还声明 tabId；资源在 resources 中列出并加入 npm files。createPluginBuildConfig、wrapClient、checkModuleFormat、checkPlugin 可单独使用。checkModuleFormat 加载 Host/Client 并验证身份与外部依赖，不调用业务 apply；checkBasicPlugin 叠加声明注册、卸载及资源；checkTemplatePlugin 保持模板 guide 和统一身份规则。custom pages 的 kind/seatKey/entryId 可以独立声明，省略沿用现有默认。浏览器禁止 Node 内置模块及 /host、/build、/testing。React/ReactDOM 始终 external；使用 UI 声明 primitives 注入与 ReactDOM peer。
+manifest.pluginKit 声明 pluginId/kind/checks，Client 还声明 tabId；资源在 resources 中列出并加入 npm files。createPluginBuildConfig、wrapClient、checkModuleFormat、checkPackageManifest、checkPlugin 可单独使用。checkModuleFormat 加载 Host/Client 并验证身份与外部依赖，不调用业务 apply；checkBasicPlugin 叠加声明注册、卸载及资源；checkTemplatePlugin 保持模板 guide 和统一身份规则。custom pages 的 kind/seatKey/entryId 可以独立声明，省略沿用现有默认。浏览器禁止 Node 内置模块及 /host、/build、/testing。React/ReactDOM 始终 external；使用 UI 声明 primitives 注入与 ReactDOM peer。
 
 buildPlugin 在临时目录构建、验证成功后替换 lib。只有 resources 中声明的静态资源会保留，Worker 资源必须有匹配入口；失败保留上一份输出。独立 wrapper/checker 不清理项目目录。普通打包执行构建及产物校验，完整测试由 check/pack:prepare:full 执行。生成项目默认无业务测试，明确 NOT_RUN。
+
+## 插件包契约 v2
+
+由 `pluginKit.checks` 选档；未声明时按 `baseline` 处理并打印一条告警。总原则：**没声明可以，声明错了不行。**
+
+**template（严格档，模板生成物默认；1–10 全部 fail）**
+
+1. `dsh.manifestVersion === 1`
+2. `engines.dsh` 存在，满足 `>=0.2.x` 且 `<0.3.0`
+3. `pluginKit.pluginId` 匹配 `^[a-z][a-z0-9-]*$`
+4. `exports["."]` 为对象，同时声明 `types`（`./lib/types/` 开头）与 `default`（`./lib/` 开头）
+5. `main` / `types` 与 `exports["."]` 互为镜像
+6. `files` 覆盖 host 产物；声明 `dsh.client` 时还覆盖 `lib/client.js` 与 `lib/client.js.map`
+7. `dsh.client.platform === "web"`，`exports["./client"]` 指向 `./lib/types/client/index.d.ts` + `./lib/client.js`
+8. `dsh.client.inject` ⊆ `SOURCE_CLIENT_PACKAGE_SET`（114 项，基线 DSH 0.2.3-alpha.4）
+9. `dsh.client.external` 只能写包请求：不含相对/绝对路径与 scheme、不含自身包、不重复
+10. client `inject` 含 `sessions` 与 `uiSession`
+
+**baseline（基线档，存量仓；1–7、10 降为 warn；8、9 与下列硬错误仍 fail）**
+
+- 声明了就必须合法：`manifestVersion` 存在时必须为 1；`engines.dsh` 存在时必须落区间；`pluginId` 存在时必须匹配正则；`exports["."]` 若为对象则必须自洽。
+- 未声明只告警：`engines.dsh`、`pluginKit`、`exports["."]` 的 `types` 条件、client 的 `sessions` / `uiSession`。
+- 任何档都 fail 的硬错误：`dsh.client.inject` 出现白名单外的包；`external` 非法；host 产物不是 ESM；client factory 的 `id ≠ pkg.name`；`apply` 不是函数；client `require` 了未声明模块或 node 内置模块；声明的 resources 不在 `files` 内。
+- 豁免必须显式：`kind: "custom"` 不再隐含跳过校验，必须写 `checks: "baseline"`。
+
+**存量仓豁免清单**
+
+| 仓 | 档位 | 已知偏离 | 复核条件 |
+|---|---|---|---|
+| dsh-api-workbench | baseline | 无 `engines.dsh`（有意不做版本门禁）、无 `pluginKit`、`exports["."]` 无条件类型 | 迁到 kit 构建时复核 |
+| dsh-code-search | baseline | 无 `engines.dsh`、无 `pluginKit`、host-only 无 client 段 | 同上 |
+| dsh-database | baseline | 无 `manifestVersion`、无 `engines.dsh`、无 `pluginKit`、`exports["."]` 无条件类型 | 同上 |
+| dsh-workset | baseline | 无 `engines.dsh` | 同上 |
+
+输出形式：`checkPackageManifest` 返回 `{ errors, warnings }`；`checkPlugin` 打印 `DSH spec conformance OK (baseline, 3 warnings)`，有 error 仍非零退出。
 
 /testing 的 createSidebarFixture 提供 context/tabs/registrations/events/listeners/setSnapshot/dispose，并支持对象 disposer、注册失败与清理失败。夹具通过不等于真实宿主通过。工具与技能直接使用宿主体系；空白插件不注册工具或 settings。
 

@@ -25,7 +25,7 @@ try {
       await assert.rejects(createPlugin({ dir, name: 'no-overwrite', id: 'no-overwrite', label: 'Forbidden', tarball }), /empty/)
       let manifest = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'))
       if (scenario === 'custom') {
-        manifest.pluginKit = { ...manifest.pluginKit, checks: 'base', kind: 'custom', entry: { client: 'src/client/index.tsx', workers: { worker: 'src/worker.ts' } }, pages: [{ id: 'first', kind: 'business-first', seatKey: 'first-seat', entryId: 'legacy-first' }, { id: 'second', entry: false }], slots: [{ name: 'tool.call.toolview', key: 'sample_tool' }], resources: [{ path: 'lib/worker.js', kind: 'worker' }, { path: 'assets', kind: 'directory' }] }
+        manifest.pluginKit = { ...manifest.pluginKit, checks: 'baseline', kind: 'custom', entry: { client: 'src/client/index.tsx', workers: { worker: 'src/worker.ts' } }, pages: [{ id: 'first', kind: 'business-first', seatKey: 'first-seat', entryId: 'legacy-first' }, { id: 'second', entry: false }], slots: [{ name: 'tool.call.toolview', key: 'sample_tool' }], resources: [{ path: 'lib/worker.js', kind: 'worker' }, { path: 'assets', kind: 'directory' }] }
         manifest.files.push('assets')
         await mkdir(join(dir, 'assets')); await writeFile(join(dir, 'assets/reference.txt'), 'Bundled reference')
         await writeFile(join(dir, 'src/worker.ts'), "import { parentPort } from 'node:worker_threads'\nparentPort?.postMessage('ready')\n")

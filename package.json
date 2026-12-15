@@ -8,7 +8,8 @@
   "pluginKit": {
     "pluginId": "plugin-template",
     "tabId": "plugin-template",
-    "kind": "sidebar"
+    "kind": "sidebar",
+    "checks": "template"
   },
   "description": "Minimal DeepSeek Harness plugin template that opens a blank right-sidebar page",
   "license": "MIT",
