@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { registerSidebarPage, cleanupStack } from '../packages/plugin-kit/lib/client.js'
 import { createSidebarFixture } from '../packages/plugin-kit/lib/testing.js'
 import { requestJson, TransportError, createPageRequestScope } from '../packages/plugin-kit/lib/http.js'
-import { jsonRouteHandler, registerJsonRoute, pluginVersion } from '../packages/plugin-kit/lib/host.js'
+import { jsonRouteHandler, registerJsonRoute, pluginVersion, registerWorksetDeclaration, effectWorksetDeclaration } from '../packages/plugin-kit/lib/host.js'
 import { createPluginBuildConfig } from '../packages/plugin-kit/lib/build.js'
 import { createServer, request } from 'node:http'
 
@@ -103,10 +103,61 @@ test('pluginVersion falls back to dev until a consumer build injects package.jso
 test('createPluginBuildConfig injects package.json version into host and client defines', () => {
   const configs = createPluginBuildConfig({
     name: 'example', version: '1.2.3', type: 'module',
-    pluginKit: { pluginId: 'example', kind: 'custom', checks: 'base' },
+    pluginKit: { pluginId: 'example', kind: 'custom', checks: 'baseline' },
     dsh: { client: { inject: [] } },
   })
   assert.equal(configs.length, 2)
   assert.equal(configs[0].define.__PLUGIN_VERSION__, JSON.stringify('1.2.3'))
   assert.equal(configs[1].define.__PLUGIN_VERSION__, JSON.stringify('1.2.3'))
+})
+
+test('workset seam attaches when the service arrives late', () => {
+  const registered = []
+  const listeners = new Map()
+  let service
+  const ctx = { reflect: { get: name => name === 'worksetEntries' ? service : undefined }, on: (name, listener) => { listeners.set(name, listener); return () => listeners.delete(name) } }
+  const declaration = { plugin: 'demo', group: '工具', tools: ['demo_run'], instanceArg: 'connectionId', instances: () => [{ id: 'c1', label: '主库' }] }
+  const dispose = registerWorksetDeclaration(ctx, declaration)
+  assert.deepEqual(registered, [], 'nothing is registered before the service exists')
+  service = { register: value => { registered.push(value); return () => registered.splice(registered.indexOf(value), 1) } }
+  listeners.get('internal/service')('worksetEntries', service)
+  listeners.get('internal/service')('worksetEntries', service)
+  assert.deepEqual(registered, [declaration], 'the late service takes the declaration and is not registered twice')
+  dispose()
+  assert.equal(listeners.size, 0)
+})
+test('workset seam follows a replaced service and unregisters on removal', () => {
+  const registered = []
+  const listeners = new Map()
+  const service = { register: value => { registered.push(value); return () => registered.splice(registered.indexOf(value), 1) } }
+  const ctx = { reflect: { get: name => name === 'worksetEntries' ? service : undefined }, on: (name, listener) => { listeners.set(name, listener); return () => listeners.delete(name) } }
+  const declaration = { plugin: 'demo', group: '工具', tools: ['demo_run'] }
+  const dispose = registerWorksetDeclaration(ctx, declaration)
+  assert.deepEqual(registered, [declaration])
+  const replacement = { register: value => { registered.push(value); return () => registered.splice(registered.indexOf(value), 1) } }
+  listeners.get('internal/service')('worksetEntries', replacement)
+  assert.deepEqual(registered, [declaration], 'the replaced service takes over the only registration')
+  listeners.get('internal/service')('worksetEntries', undefined)
+  assert.deepEqual(registered, [], 'a removed service drops the registration')
+  dispose()
+})
+test('workset seam does not revive after disposal', () => {
+  const registered = []
+  let listener
+  const service = { register: value => { registered.push(value); return () => registered.splice(registered.indexOf(value), 1) } }
+  const ctx = { reflect: { get: name => name === 'worksetEntries' ? service : undefined }, on: (_name, fn) => { listener = fn; return () => { listener = undefined } } }
+  const dispose = registerWorksetDeclaration(ctx, { plugin: 'demo', group: '工具', tools: ['demo_run'] })
+  const broadcast = listener
+  dispose()
+  assert.deepEqual(registered, [], 'disposal releases the registration')
+  assert.equal(listener, undefined, 'disposal stops listening for service changes')
+  broadcast('worksetEntries', service)
+  assert.deepEqual(registered, [], 'a late broadcast cannot revive a disposed plugin')
+})
+test('workset seam tolerates hosts without effect and without the service', () => {
+  let disposed = false
+  const stop = effectWorksetDeclaration({ effect: body => { body(); return () => { disposed = true } } }, { plugin: 'demo', group: '工具', tools: ['demo_run'] }, 'demo')
+  stop()
+  assert.equal(disposed, true)
+  assert.equal(typeof registerWorksetDeclaration({}, { plugin: 'demo', group: '工具', tools: ['demo_run'] }), 'function')
 })

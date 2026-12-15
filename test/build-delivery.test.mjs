@@ -10,7 +10,7 @@ async function consumer() {
   await mkdir('artifacts/build-tests', { recursive: true })
   const root = await mkdtemp(resolve('artifacts/build-tests/run-'))
   await mkdir(join(root, 'src'))
-  const pkg = { name: 'delivery-test', version: '1.0.0', type: 'module', files: ['lib', 'cordis.patch.yml'], pluginKit: { pluginId: 'delivery-test', kind: 'custom', checks: 'base', entry: { workers: { worker: 'src/worker.ts' } }, resources: [{ path: 'lib/worker.js', kind: 'worker' }, { path: 'lib/assets', kind: 'directory' }] } }
+  const pkg = { name: 'delivery-test', version: '1.0.0', type: 'module', files: ['lib', 'cordis.patch.yml'], pluginKit: { pluginId: 'delivery-test', kind: 'custom', checks: 'baseline', entry: { workers: { worker: 'src/worker.ts' } }, resources: [{ path: 'lib/worker.js', kind: 'worker' }, { path: 'lib/assets', kind: 'directory' }] } }
   const save = () => writeFile(join(root, 'package.json'), JSON.stringify(pkg))
   await save()
   await writeFile(join(root, 'cordis.patch.yml'), '- insert:\n    - id: delivery-test\n      name: delivery-test\n')

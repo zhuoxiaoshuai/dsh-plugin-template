@@ -27,6 +27,6 @@
         "kind": "directory"
       }
     ],
-    "checks": "base"
+    "checks": "baseline"
   }
 }

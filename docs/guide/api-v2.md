@@ -77,7 +77,7 @@ ownerDocument 用于公共样式及自行创建的浮层；宿主 Modal/Menu 仍
   "pluginKit": {
     "pluginId": "my-plugin",
     "kind": "custom",
-    "checks": "base",
+    "checks": "baseline",
     "entry": { "host": "src/index.ts", "client": "src/client/index.tsx", "workers": { "worker": "src/worker.ts" } },
     "pages": [{ "id": "resources" }, { "id": "details", "entry": false }],
     "slots": [{ "name": "tool.call.toolview", "key": "my_tool" }],
@@ -88,9 +88,9 @@ ownerDocument 用于公共样式及自行创建的浮层；宿主 Modal/Menu 仍
 
 `createPluginBuildConfig` 会把 `package.json` 的 `version` 写成 `__PLUGIN_VERSION__`。Host/Client 调用 `pluginVersion()`（`dsh-plugin-kit/host` 或 `/client`）即可拿到当前包版本，源码直跑为 `dev`。不要为此再注册一个常驻工具。
 
-`checkBasicPlugin(root)` 校验通用格式/依赖/声明页面及 slots/卸载/资源；`checkTemplatePlugin(root)` 叠加单页模板约束；`checkPlugin` 按 checks/kind 选择并打印通过标记。默认四种生成器使用 template；custom 使用 base。复杂 patch 可通过 patchEntries 显式声明要检查的 name/id，不执行自定义 YAML 标签。
+`checkBasicPlugin(root)` 校验通用格式/依赖/声明页面及 slots/卸载/资源；`checkTemplatePlugin(root)` 叠加单页模板约束；`checkPlugin` 按 `checks` 选档并打印档位与告警数。生成器写死 `checks: "template"`；存量插件显式写 `checks: "baseline"`，`kind: "custom"` 不再隐含豁免，未声明 `checks` 按 baseline 处理并告警。契约正文见包内 README 的「插件包契约 v2」。复杂 patch 可通过 patchEntries 显式声明要检查的 name/id，不执行自定义 YAML 标签。
 
-0.3 新增 `checkModuleFormat(root)`，只加载模块并核验格式、身份和 externals，不调用 apply。custom pages 支持 `kind`、`seatKey`、`entryId`；默认分别为 id、id 和 `${pluginId}:${id}:entry`。基础检查不强制 guide，模板检查仍要求 guide 与统一 id/kind/key。buildPlugin 先在干净临时目录验证再替换 lib，资源保留与打包流程见 [0.3 升级说明](../release/upgrade-0.3.md)。
+0.3 新增 `checkModuleFormat(root)`，只加载模块并核验格式、身份和 externals，不调用 apply。custom pages 支持 `kind`、`seatKey`、`entryId`；默认分别为 id、id 和 `${pluginId}:${id}:entry`。baseline 档对缺失 guide 只告警，template 档与模板检查仍要求 guide 与统一 id/kind/key。buildPlugin 先在干净临时目录验证再替换 lib，资源保留与打包流程见 [0.3 升级说明](../release/upgrade-0.3.md)。
 
 Worker keys 为 lib 下输出名称，不可使用 index/client。资源必须在包内，目录递归核对真实打包清单，拒绝越界符号链接和循环目录。现有复杂构建可单独采用 wrapClient、checkBasicPlugin、checkResources，保留自身 Worker 构建策略。
 

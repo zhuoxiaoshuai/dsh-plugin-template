@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { randomUUID } from 'node:crypto'
 export { pluginVersion } from './plugin-version.ts'
+export * from './workset.ts'
 
 export class RouteError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string) { super(message) }

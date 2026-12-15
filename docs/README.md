@@ -1,6 +1,6 @@
 # 文档索引
 
-模板与 `dsh-plugin-kit@0.3.1` 的文档入口。实现细节以源码为准，验收状态以 `docs/compat/compatibility.md` 为准。
+模板与 `dsh-plugin-kit@0.4.0` 的文档入口。实现细节以源码为准，验收状态以 `docs/compat/compatibility.md` 为准。
 
 ## guide：接入与开发
 
