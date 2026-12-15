@@ -81,7 +81,7 @@ buildPlugin 在临时目录构建、验证成功后替换 lib。只有 resources
 **template（严格档，模板生成物默认；1–10 全部 fail）**
 
 1. `dsh.manifestVersion === 1`
-2. `engines.dsh` 存在，满足 `>=0.2.x` 且 `<0.3.0`
+2. `engines.dsh` 存在，满足目标宿主线 `>=<line>.x` 且 `<` 下一条线：默认线 `0.2` 即 `>=0.2.x` 且 `<0.3.0`
 3. `pluginKit.pluginId` 匹配 `^[a-z][a-z0-9-]*$`
 4. `exports["."]` 为对象，同时声明 `types`（`./lib/types/` 开头）与 `default`（`./lib/` 开头）
 5. `main` / `types` 与 `exports["."]` 互为镜像
@@ -90,6 +90,10 @@ buildPlugin 在临时目录构建、验证成功后替换 lib。只有 resources
 8. `dsh.client.inject` ⊆ `SOURCE_CLIENT_PACKAGE_SET`（114 项，基线 DSH 0.2.3-alpha.4）
 9. `dsh.client.external` 只能写包请求：不含相对/绝对路径与 scheme、不含自身包、不重复
 10. client `inject` 含 `sessions` 与 `uiSession`
+
+**目标宿主线**
+
+`pluginKit.dshLine` 写 `minor` 级线号（`"0.2"`、`"0.3"`），决定 `engines.dsh` 收哪条线、排哪条线：声明 `"0.3"` 时 `>=0.3.0-rc.2 <0.4.0` 合规，`>=0.2.2-rc.2 <0.3.0` 不合规。不声明等价于 `"0.2"`，判定与告警文案都不变；写成非 `major.minor` 的值按错误处理。`BASELINE_CLIENT_PACKAGES` 仍是 0.2.3-alpha.4 的客户端包快照，跨线包名变化不在本项内。
 
 **baseline（基线档，存量仓；1–7、10 降为 warn；8、9 与下列硬错误仍 fail）**
 
@@ -105,7 +109,7 @@ buildPlugin 在临时目录构建、验证成功后替换 lib。只有 resources
 | dsh-api-workbench | baseline | 无 `engines.dsh`（有意不做版本门禁）、无 `pluginKit`、`exports["."]` 无条件类型 | 迁到 kit 构建时复核 |
 | dsh-code-search | baseline | 无 `engines.dsh`、无 `pluginKit`、host-only 无 client 段 | 同上 |
 | dsh-database | baseline | 无 `manifestVersion`、无 `engines.dsh`、无 `pluginKit`、`exports["."]` 无条件类型 | 同上 |
-| dsh-workset | baseline | 无 `engines.dsh` | 同上 |
+| dsh-workset | baseline | `pluginKit.dshLine: "0.3"`，`engines.dsh` 已抬到 `>=0.3.0-rc.2 <0.4.0` | 迁到 kit 构建时复核 |
 
 输出形式：`checkPackageManifest` 返回 `{ errors, warnings }`；`checkPlugin` 打印 `DSH spec conformance OK (baseline, 3 warnings)`，有 error 仍非零退出。
 

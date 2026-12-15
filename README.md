@@ -22,7 +22,7 @@
 ## 亮点
 
 - **生成即验证。** `sidebar` 与 `full` 预设会额外生成 `test/client.test.mjs`，用 `dsh-plugin-kit/testing` 的侧栏 fixture 断言页面注册、输入框入口注册和卸载不泄漏（多页时逐页断言）。不是占位测试。
-- **包契约防呆。** `checkPackageManifest` 校验 `dsh.manifestVersion`、`engines.dsh`、带 `types` 条件的 exports，以及 `files` 是否覆盖宿主、客户端与资源；`dsh.client.inject` 按源码快照的 114 个客户端包校验，`dsh.client.external` 拒绝相对路径、URL scheme、自身包和重复项。
+- **包契约防呆。** `checkPackageManifest` 校验 `dsh.manifestVersion`、`engines.dsh`、带 `types` 条件的 exports，以及 `files` 是否覆盖宿主、客户端与资源；`engines.dsh` 按 `pluginKit.dshLine`（默认 `0.2`）判定收哪条线、排下一条线，存量仓不声明时判定与文案都不变；`dsh.client.inject` 按源码快照的 114 个客户端包校验，`dsh.client.external` 拒绝相对路径、URL scheme、自身包和重复项。
 - **产物原子替换。** 构建先在临时目录编译并检查，成功后才替换 `lib`；失败保留上一份产物，不会留下半套输出。
 - **验收分层，不互相顶替。** 类型与契约 41 项测试、七场景 tgz 隔离安装/构建/打包、浏览器行为、真实宿主分开记录；任何一层 NOT_RUN 都不会写成 PASS。
 - **版本对齐有出处。** React 19.3、ES2024、Node `^24.22.3 || >=26.13.1`；源码基线 DSH `0.2.3-alpha.4`（commit `da0d984253`），`engines.dsh` 保持 `>=0.2.2-rc.2 <0.3.0`。
@@ -50,7 +50,7 @@
    npm run create-plugin -- --dir ./artifacts/my-plugin --name dsh-my-plugin --id my-plugin --label 我的插件 --preset sidebar
    ```
 
-3. 进入生成目录并安装依赖。工程自带 `vendor/dsh-plugin-kit-0.4.0.tgz`，通过相对 `file:` 依赖安装，不引用本仓库路径。
+3. 进入生成目录并安装依赖。工程自带 `vendor/dsh-plugin-kit-0.5.0.tgz`，通过相对 `file:` 依赖安装，不引用本仓库路径。
 
    ```sh
    cd artifacts/my-plugin
@@ -129,7 +129,7 @@ my-plugin/
 | `npm run test:ui:baselines` | 依次验证提供的公共组件源码基线 | 需要 `DPK_RC2_SRC` 等源码目录，缺失记 NOT_RUN |
 | `npm run test:package` | 七种场景从 tgz 隔离安装、构建、打包 | 无 |
 | `npm run test:host` | 已安装 DSH 的一次性 profile 验收 | `DSH_DESKTOP_APP` 或默认安装路径 |
-| `npm run pack:kit` | 生成 `dist/kit/0.4.0/dsh-plugin-kit-0.4.0.tgz` + manifest/SHA256SUMS | 无 |
+| `npm run pack:kit` | 生成 `dist/kit/0.5.0/dsh-plugin-kit-0.5.0.tgz` + manifest/SHA256SUMS | 无 |
 | `npm pack --pack-destination dist` | 打包本模板 | 先构建 |
 
 `test:host` 使用一次性 `DSH_HOME`，不碰日常 profile。脚本按 `DSH_DESKTOP_APP` → `D:/install/DeepSeek Harness` → `D:/install/deepseek herness` → `%LOCALAPPDATA%/Programs` 顺序探测安装目录；工作台宿主验收可用 `DSH_TEST_PLUGIN_DIR` 指向生成并安装依赖的 workbench 目录。
@@ -155,7 +155,7 @@ my-plugin/
 | 部分 | 版本 |
 | --- | --- |
 | 根模板 `dsh-plugin-template` | 0.3.0 |
-| 公共库 `dsh-plugin-kit` | 0.4.0 |
+| 公共库 `dsh-plugin-kit` | 0.5.0 |
 | DSH 宿主 | `engines.dsh: >=0.2.2-rc.2 <0.3.0`；源码基线 0.2.3-alpha.4，安装版实测 0.2.2-rc.5 |
 | React / ReactDOM | 19.3.1（peer，保持 external） |
 | Node | `^24.22.3 || >=26.13.1` |

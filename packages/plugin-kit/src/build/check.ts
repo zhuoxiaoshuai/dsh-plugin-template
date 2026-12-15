@@ -38,13 +38,32 @@ function coversFile(files: string[], target: string): boolean {
     return pattern === target || target.startsWith(pattern + '/') || pattern.endsWith('/**') && target.startsWith(pattern.slice(0, -3))
   })
 }
-function admitsDsh02(value: unknown): boolean {
-  return typeof value === 'string' && />=\s*0\.2\.[0-9]/.test(value) && /<\s*0\.3\.0/.test(value)
+/** Host line assumed when `pluginKit.dshLine` is absent: the 0.2 contract every existing repository already declares. */
+export const DEFAULT_DSH_LINE = '0.2'
+function admitsDshLine(value: unknown, line: string): boolean {
+  const [major, minor] = line.split('.')
+  if (typeof value !== 'string' || major === undefined || minor === undefined) return false
+  const lower = new RegExp('>=\\s*' + major + '\\.' + minor + '\\.[0-9]')
+  const upper = new RegExp('<\\s*' + major + '\\.' + (Number(minor) + 1) + '\\.0')
+  return lower.test(value) && upper.test(value)
+}
+/** `pluginKit.dshLine` names the host line a package targets; anything else keeps the default 0.2 rule. */
+function declaredDshLine(pkg: PackageManifest): string {
+  const line = pkg.pluginKit?.dshLine
+  return typeof line === 'string' && /^\d+\.\d+$/.test(line) ? line : DEFAULT_DSH_LINE
+}
+function nextDshLine(line: string): string {
+  const [major, minor] = line.split('.')
+  return major + '.' + (Number(minor) + 1)
 }
 /**
  * Package contract v2. `pluginKit.checks` selects the level: `template` (generated projects)
  * fails every rule, `baseline` (existing repositories) only fails values that are declared
  * but wrong. `kind: "custom"` no longer exempts anyone; omitting `checks` means baseline.
+ *
+ * `pluginKit.dshLine` selects the host line `engines.dsh` must admit and exclude the next
+ * line above; absent keeps the 0.2 contract, so repositories that never declare it are
+ * judged exactly as before.
  */
 export function checkPackageManifest(pkg: PackageManifest): CheckReport {
   const declared = pkg.pluginKit?.checks
@@ -62,7 +81,10 @@ export function checkPackageManifest(pkg: PackageManifest): CheckReport {
     if (!valid) (strict ? report.errors : report.warnings).push(message)
   }
   rule(pkg.dsh?.manifestVersion !== undefined, pkg.dsh?.manifestVersion === 1, 'dsh.manifestVersion must be 1')
-  rule(pkg.engines?.dsh !== undefined, admitsDsh02(pkg.engines?.dsh), 'engines.dsh must admit 0.2.x and exclude 0.3.x: ' + pkg.engines?.dsh)
+  const declaredLine = pkg.pluginKit?.dshLine
+  const dshLine = declaredDshLine(pkg)
+  if (declaredLine !== undefined && declaredLine !== dshLine) report.errors.push('pluginKit.dshLine must be a major.minor host line: ' + String(declaredLine))
+  rule(pkg.engines?.dsh !== undefined, admitsDshLine(pkg.engines?.dsh, dshLine), `engines.dsh must admit ${dshLine}.x and exclude ${nextDshLine(dshLine)}.x: ` + pkg.engines?.dsh)
   const identity = pkg.pluginKit?.pluginId
   if (identity === undefined) (strict ? report.errors : report.warnings).push('pluginKit.pluginId is not declared')
   else rule(true, /^[a-z][a-z0-9-]*$/.test(identity), 'pluginKit.pluginId must match ^[a-z][a-z0-9-]*$: ' + identity)

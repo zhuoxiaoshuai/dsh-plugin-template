@@ -20,6 +20,8 @@ export interface PackageManifest {
     pages?: { id: string; kind?: string; seatKey?: string; entry?: boolean; entryId?: string }[]; slots?: { name: string; key?: string; id?: string }[]
     resources?: (string | { path: string; kind?: 'file' | 'directory' | 'worker' })[]
     checks?: 'baseline' | 'template'
+    /** Host release line this package targets, e.g. "0.2" or "0.3"; absent means 0.2. */
+    dshLine?: string
     patchEntries?: { name: string; id: string }[]
   }
 }

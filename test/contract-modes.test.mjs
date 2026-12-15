@@ -35,6 +35,18 @@ test('custom kind no longer skips the contract', () => {
   assert.ok(report.warnings.some(warning => warning.includes('pluginKit.checks is not declared')))
   assert.ok(report.errors.includes('dsh.manifestVersion must be 1'))
 })
+test('pluginKit.dshLine moves the host range rule to the declared line', () => {
+  const pkg = manifest({ pluginId: 'mode-test', kind: 'sidebar', checks: 'baseline', dshLine: '0.3' })
+  pkg.engines = { dsh: '>=0.3.0-rc.2 <0.4.0' }
+  assert.deepEqual(checkPackageManifest(pkg).errors, [])
+  pkg.engines = { dsh: '>=0.2.2-rc.2 <0.3.0' }
+  assert.ok(checkPackageManifest(pkg).errors.some(error => /engines\.dsh must admit 0\.3\.x/.test(error)))
+})
+test('an unparsable dshLine is an error, not a silent fallback', () => {
+  const pkg = manifest({ pluginId: 'mode-test', kind: 'sidebar', checks: 'baseline', dshLine: '0.3-rc' })
+  pkg.engines = { dsh: '>=0.3.0-rc.2 <0.4.0' }
+  assert.ok(checkPackageManifest(pkg).errors.some(error => error.startsWith('pluginKit.dshLine must be a major.minor host line')))
+})
 test('unknown client packages fail in both modes', () => {
   for (const checks of ['baseline', 'template']) {
     const pkg = manifest({ pluginId: 'mode-test', kind: 'sidebar', checks })
