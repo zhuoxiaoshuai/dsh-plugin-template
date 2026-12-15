@@ -1,4 +1,4 @@
-# dsh-plugin-kit 0.4.0
+# dsh-plugin-kit 0.5.0
 
 构建时公共库，按子入口导入：/client、/ui、/host、/http、/build、/testing；工作集接缝由 /host 导出。没有总入口，避免浏览器误引入 Node 或 UI；不是 DSH 服务插件。详细类型随 tgz 的 lib/*.d.ts 交付。
 

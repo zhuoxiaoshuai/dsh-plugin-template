@@ -1,10 +1,11 @@
 import { chromium } from 'playwright'
-import { mkdir, rm } from 'node:fs/promises'
+import { mkdir, readFile, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { createRun, artifact } from './support/run.mjs'
 import assert from 'node:assert/strict'
 import { startPreview } from './preview.mjs'
-const baseline = process.env.DPK_BASELINE || 'kit-0.3.0'
+const { version: kitVersion } = JSON.parse(await readFile(new URL('../packages/plugin-kit/package.json', import.meta.url), 'utf8'))
+const baseline = process.env.DPK_BASELINE || `kit-${kitVersion}`
 const run = await createRun('ui', { baseline, suite: 'composition', components: 'kit-owned' }, process.env.DPK_UI_OUTPUT_ROOT ? resolve(process.env.DPK_UI_OUTPUT_ROOT) : resolve('artifacts/ui/composition'))
 const output = join(run.directory, 'screenshots'), previewOutput = join(run.directory, 'preview')
 const report = run.report; Object.assign(report, { baseline, screenshots: [], pageErrors: [] })

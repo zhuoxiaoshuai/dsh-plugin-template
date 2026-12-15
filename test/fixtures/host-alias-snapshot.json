@@ -1,0 +1,26 @@
+{
+  "snapshotDate": "2026-12-16",
+  "hostVersion": "dsh 0.2.x 宿主样式表副本（host-design-platform.css 未自带版本串，以 snapshotDate 为准；升级宿主后须重抄本文件）",
+  "snapshotSources": [
+    "host-design-platform.css → body 块（浅色 --dsw-alias-*）",
+    "host-design-platform.css → body[data-ds-dark-theme] 块（深色 --dsw-alias-*）",
+    "host-design-platform.css → 同文件 --dsw-static-neutral-bluish-* / --dsw-static-red-* 实值（alias 经 var() 指向它们，此处抄解析后的实值）",
+    "host-base.css（字体族、6 档圆角、过渡基座；本文件不参与颜色断言）"
+  ],
+  "tokens": {
+    "--dsw-alias-bg-layer-1": { "light": "rgb(255, 255, 255)", "dark": "rgb(35, 35, 36)" },
+    "--dsw-alias-bg-layer-2": { "light": "rgb(255, 255, 255)", "dark": "rgb(44, 44, 46)" },
+    "--dsw-alias-bg-overlay": { "light": "rgb(233, 236, 242)", "dark": "rgb(97, 102, 107)" },
+    "--dsw-alias-label-primary": { "light": "rgb(15, 17, 21)", "dark": "rgb(249, 250, 251)" },
+    "--dsw-alias-label-secondary": { "light": "rgb(97, 102, 107)", "dark": "rgb(207, 211, 214)" },
+    "--dsw-alias-label-tertiary": { "light": "rgb(129, 133, 140)", "dark": "rgb(173, 178, 184)" },
+    "--dsw-alias-label-primary-foreground": { "light": "rgb(255, 255, 255)", "dark": "rgb(15, 17, 21)" },
+    "--dsw-alias-border-l1": { "light": "rgba(0, 0, 0, 0.04)", "dark": "rgba(255, 255, 255, 0.06)" },
+    "--dsw-alias-border-l2": { "light": "rgba(0, 0, 0, 0.1)", "dark": "rgba(255, 255, 255, 0.12)" },
+    "--dsw-alias-border-l3": { "light": "rgba(0, 0, 0, 0.12)", "dark": "rgba(255, 255, 255, 0.16)" },
+    "--dsw-alias-border-l4": { "light": "rgba(0, 0, 0, 0.16)", "dark": "rgba(255, 255, 255, 0.2)" },
+    "--dsw-alias-state-error-primary": { "light": "rgb(236, 19, 19)", "dark": "rgb(242, 90, 90)" },
+    "--dsw-alias-brand-primary": { "light": "rgb(15, 17, 21)", "dark": "rgb(249, 250, 251)" },
+    "--dsw-alias-button-primary-fill": { "light": "rgb(15, 17, 21)", "dark": "rgb(249, 250, 251)" }
+  }
+}

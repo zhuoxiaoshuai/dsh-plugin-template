@@ -7,10 +7,10 @@ export const OverlayOwnerContext = createContext<string | undefined>(undefined)
 function tokenStyle(tokens?: UiTokens): CSSProperties {
   const values: Record<string, string> = { ...tokens }
   const aliases: Record<string, string[]> = {
-    '--dpk-bg': ['--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-menu-bg', '--dsw-alias-modal-bg', '--dsw-alias-input-bg'],
-    '--dpk-fg': ['--dsw-alias-label-primary', '--dsw-alias-button-ghost-label', '--dsw-alias-input-label'],
+    '--dpk-bg': ['--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-overlay'],
+    '--dpk-fg': ['--dsw-alias-label-primary'],
     '--dpk-muted': ['--dsw-alias-label-secondary', '--dsw-alias-label-tertiary'],
-    '--dpk-line': ['--dsw-alias-border-l1', '--dsw-alias-border-l2', '--dsw-alias-border-l3', '--dsw-alias-border-l4', '--dsw-alias-input-border'],
+    '--dpk-line': ['--dsw-alias-border-l1', '--dsw-alias-border-l2', '--dsw-alias-border-l3', '--dsw-alias-border-l4'],
     '--dpk-accent': ['--dsw-alias-brand-primary', '--dsw-alias-button-primary-fill'],
   }
   for (const [token, names] of Object.entries(aliases)) if (values[token]) names.forEach(name => { values[name] = values[token] })
@@ -22,7 +22,7 @@ export function PluginUiProvider({ children, ...value }: PluginUiProviderProps) 
 }
 export function useUi() { return useContext(UiContext) }
 export function useOverlayOwner() { return useContext(OverlayOwnerContext) }
-export const themeProperties = ['--dpk-bg', '--dpk-fg', '--dpk-muted', '--dpk-line', '--dpk-accent', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-menu-bg', '--dsw-alias-modal-bg', '--dsw-alias-input-bg', '--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-button-ghost-label', '--dsw-alias-input-label', '--dsw-alias-border-l1', '--dsw-alias-border-l2', '--dsw-alias-border-l3', '--dsw-alias-border-l4', '--dsw-alias-label-error', '--dsw-alias-brand-primary', '--dsw-alias-button-primary-fill', '--dsw-alias-input-border'] as const
+export const themeProperties = ['--dpk-bg', '--dpk-fg', '--dpk-muted', '--dpk-line', '--dpk-accent', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-overlay', '--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary', '--dsw-alias-label-primary-foreground', '--dsw-alias-border-l1', '--dsw-alias-border-l2', '--dsw-alias-border-l3', '--dsw-alias-border-l4', '--dsw-alias-state-error-primary', '--dsw-alias-brand-primary', '--dsw-alias-button-primary-fill'] as const
 export function anchorTokens(anchor: HTMLElement | null): CSSProperties {
   if (!anchor) return {}
   const view = anchor.ownerDocument.defaultView
