@@ -60,4 +60,4 @@ SearchSelect 是受控单选ID或undefined，默认允许清空、异步延迟25
 
 SplitPane 的 size 是受控左栏像素值，支持拖动/左右键/最小尺寸/折叠，窄面板上下排布。storageKey 可选，保存到 dpk:split:<key>，挂载回传已存尺寸。DataTable 只读、稳定唯一行/列ID；选择/排序只是事件，不内置查询语义；显式搭配 Pagination，默认pageSize20、页号从1开始，过滤后业务修正页号。提供 loading/error/onRetry。TreeNode为{id,label,children?,expandable?,loading?,error?}，全树ID唯一；展开、选中、加载、错误由业务持有，onLoad也用于重试。支持上下/左右/Enter/空格；不做编辑、拖拽或虚拟化。
 
-浏览器验收与截图在 artifacts/ui，覆盖320/480/800px深浅主题、窄屏弹窗、焦点恢复与约束、IME、嵌套菜单Escape、遮罩点击/拖动、过期搜索、搜索失败、分页、树、分栏与卸载清理。实际行为与截图复核独立于构建字符串检查。
+浏览器验收由 `npm run test:ui` 在本机执行，报告与截图写到 `artifacts/ui/`；该目录被 `.gitignore` 排除，仓库内不保留任何截图。覆盖320/480/800px深浅主题、窄屏弹窗、焦点恢复与约束、IME、嵌套菜单Escape、遮罩点击/拖动、过期搜索、搜索失败、分页、树、分栏与卸载清理。实际行为与截图复核独立于构建字符串检查。

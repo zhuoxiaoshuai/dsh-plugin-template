@@ -13,6 +13,7 @@
   },
   "description": "Minimal DeepSeek Harness plugin template that opens a blank right-sidebar page",
   "license": "MIT",
+  "icon": "icon.svg",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zhuoxiaoshuai/dsh-plugin-template.git"
@@ -56,6 +57,8 @@
   "files": [
     "lib",
     "src",
+    "locale",
+    "icon.svg",
     "cordis.patch.yml",
     "README.md"
   ],

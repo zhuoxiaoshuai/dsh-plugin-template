@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Plugin Template",
+    "description": "Generate an installable DSH sidebar plugin with build and package-contract checks."
+  }
+}
